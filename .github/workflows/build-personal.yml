@@ -34,10 +34,10 @@ jobs:
           $tag = $null; $zipName = $null
           foreach ($t in ($tags | Select-Object -Unique))
           {
-              $zip = gh release view $t --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>$null |
-                  Where-Object { $_ -like '*.zip' } | Select-Object -First 1
+              $names = @(gh release view $t --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>&1 | ForEach-Object { "$_" })
+              Write-Host "Release ${t}: $($names -join ', ')"
+              $zip = $names | Where-Object { $_ -like '*.zip' } | Select-Object -First 1
               if ($zip) { $tag = $t; $zipName = $zip; break }
-              Write-Host "Release $t has no portable zip (or does not exist)."
           }
 
           if (!$zipName)
