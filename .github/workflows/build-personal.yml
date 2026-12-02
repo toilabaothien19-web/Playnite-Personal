@@ -86,3 +86,37 @@ jobs:
           name: PlaynitePersonal-${{ github.run_number }}
           path: build/PlaynitePersonal/
           if-no-files-found: error
+
+  # Linux package: the same Windows build + Wine launcher, menu entry and icons.
+  package-linux:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v7
+        with:
+          name: PlaynitePersonal-${{ github.run_number }}
+          path: pkg/PlaynitePersonal-linux/app
+
+      - name: Create tarball
+        run: |
+          set -euo pipefail
+          pkg=pkg/PlaynitePersonal-linux
+          cp linux/playnite-personal.sh linux/install.sh linux/uninstall.sh linux/README.md "$pkg/"
+          mkdir -p "$pkg/icons"
+          cp -r branding/linux/hicolor "$pkg/icons/"
+          chmod 755 "$pkg"/*.sh
+          tar -C pkg -czf PlaynitePersonal-linux.tar.gz PlaynitePersonal-linux
+          tar -tzvf PlaynitePersonal-linux.tar.gz | grep -E "\.sh$|Playnite.DesktopApp.exe$|512x512"
+          ls -lh PlaynitePersonal-linux.tar.gz
+
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v6
+        with:
+          name: PlaynitePersonal-linux-${{ github.run_number }}
+          path: PlaynitePersonal-linux.tar.gz
+          if-no-files-found: error

@@ -25,18 +25,20 @@ git grep -n "Personal build"
 - `Themes/Desktop/Default/Images/patreon.png`, `kofi.png`: đã xoá.
 - `.github/FUNDING.yml` (nút Sponsor trên GitHub): đã xoá.
 
-### 3. Icon ứng dụng (chuẩn bị chỗ thay)
-- `Playnite.DesktopApp.csproj` có property `PersonalAppIcon` (mặc định `Themes\Desktop\Default\Images\applogo.ico`), `ApplicationIcon` lấy từ property này.
-- Icon này dùng cho file .exe, icon cửa sổ chính và tray. Các file liên quan trong `Themes/Desktop/Default/Images/`:
+### 3. Icon ứng dụng
+- Icon riêng đã được áp dụng. Ảnh gốc nằm ở `branding/icon-source.png` (PNG nền trong suốt, giữ nguyên như bạn gửi).
+- `branding/make-icons.py` tạo mọi icon từ ảnh gốc: chỉ thu nhỏ, không tách nền hay đổi màu. Riêng các cỡ rất nhỏ (≤ 40 px), nét đen được vẽ dày thêm một chút để còn nhìn rõ.
 
   | File | Dùng cho |
   |---|---|
-  | `applogo.ico` | Icon .exe, cửa sổ chính, tray (mặc định) |
-  | `applogo_black.ico`, `applogo_white.ico` | Tray icon khi chọn kiểu đen/trắng trong Settings |
-  | `applogo.png` | Logo nút menu chính, sidebar, cửa sổ About |
+  | `Themes/Desktop/Default/Images/applogo.ico` | Icon .exe, cửa sổ chính, tray (10 cỡ, 16–256 px) |
+  | `applogo_black.ico`, `applogo_white.ico` | Hai tuỳ chọn tray icon khác trong Settings (cùng hình) |
+  | `applogo.png`, `applogo_dark.png` | Logo menu chính, sidebar, About; icon mặc định cho game chưa có icon |
+  | `Playnite.BrowserProcess/app.ico` | Tiến trình web view (thấy trong Task Manager) |
+  | `branding/linux/hicolor/*/apps/playnite-personal.png` | Icon menu ứng dụng trên Linux (16–512 px) |
 
-- Cách thay nhanh: `.\build-personal.ps1 -IconPath D:\icon.ico [-LogoPngPath D:\logo.png]` (script chép đè 3 file .ico và file .png ở trên), hoặc tự chép đè rồi build.
-- File .ico nên chứa nhiều kích thước (16, 24, 32, 48, 64, 256 px).
+- Đổi icon lần sau: thay `branding/icon-source.png` rồi chạy `python3 branding/make-icons.py` (cần Pillow), commit và push.
+- `PersonalAppIcon` trong `Playnite.DesktopApp.csproj` vẫn trỏ tới `applogo.ico`.
 
 ### 4. Tắt Fullscreen mode
 - `Playnite.slnx`: bỏ `Playnite.FullscreenApp` và `Playnite.FullscreenApp.Tests` (tương đương "unload" trong Visual Studio). Source của FullscreenApp vẫn để nguyên trên đĩa vì Toolbox tham chiếu vài file XAML của nó, nhưng project này **không còn biên dịch được** (do đã xoá `UrlConstants.Patreon/Kofi`).
@@ -100,6 +102,11 @@ Mỗi lần push lên nhánh `main`, workflow `.github/workflows/build-personal.
 
 ### Cách 3: Visual Studio
 Mở `source\Playnite.slnx`, chọn cấu hình `Release` (hoặc `Debug`) và platform `x86`, đặt `Playnite.DesktopApp` làm startup project, rồi Build. Khi chạy từ VS, các cửa sổ web (đăng nhập thư viện...) cần `Playnite.BrowserProcess.exe` nằm cạnh `Playnite.DesktopApp.exe`; script ở cách 1 đã tự gom tất cả vào một thư mục.
+
+
+## Bản Linux
+
+Playnite là ứng dụng WPF/.NET Framework, chỉ chạy được trên Windows, nên không có bản Linux gốc. Workflow tạo thêm `PlaynitePersonal-linux-<số>`: một file `PlaynitePersonal-linux.tar.gz` chứa bản Windows giống hệt, script chạy qua Wine (tự cài .NET Framework 4.8 bằng winetricks ở lần đầu), `install.sh` để thêm vào menu ứng dụng với icon riêng, và `uninstall.sh`. Hướng dẫn chi tiết và giới hạn: [linux/README.md](linux/README.md).
 
 ## Lưu ý quan trọng
 
