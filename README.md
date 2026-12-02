@@ -29,8 +29,8 @@ Bên trong vẫn là Playnite **10.66**: cùng tính năng quản lý thư việ
 
 | Hệ điều hành | File |
 |---|---|
-| **Windows 10 / 11** | [PlaynitePersonal-windows.zip](https://github.com/toilabaothien19-web/Playnite-Personal/releases/latest/download/PlaynitePersonal-windows.zip) |
-| **Linux** (thử nghiệm, chạy qua Wine) | [PlaynitePersonal-linux.tar.gz](https://github.com/toilabaothien19-web/Playnite-Personal/releases/latest/download/PlaynitePersonal-linux.tar.gz) |
+| **Windows 10 / 11**, hoặc **Linux qua Steam/Proton** | [PlaynitePersonal-windows.zip](https://github.com/toilabaothien19-web/Playnite-Personal/releases/latest/download/PlaynitePersonal-windows.zip) |
+| **Linux** (thử nghiệm, chạy qua Proton/Wine) | [PlaynitePersonal-linux.tar.gz](https://github.com/toilabaothien19-web/Playnite-Personal/releases/latest/download/PlaynitePersonal-linux.tar.gz) |
 
 Tất cả các bản: [Releases](https://github.com/toilabaothien19-web/Playnite-Personal/releases).
 
@@ -69,13 +69,40 @@ Xoá thư mục chương trình. Nếu đã bật "Khởi động cùng Windows"
 
 ## Linux (thử nghiệm)
 
-Playnite chỉ chạy được trên Windows, nên bản Linux là **chính bản Windows chạy qua [Wine](https://www.winehq.org/)**, kèm script tự cấu hình.
+Playnite chỉ chạy được trên Windows, nên trên Linux ta chạy **chính bản Windows** qua lớp tương thích. Có ba cách, chọn một:
 
-1. Cài `wine` và `winetricks`:
-   - Ubuntu/Debian: `sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install wine wine32 wine64 winetricks`
-   - Fedora: `sudo dnf install wine winetricks`
-   - Arch: `sudo pacman -S wine winetricks`
-2. Giải nén và cài vào menu ứng dụng:
+| Cách | Hợp với ai |
+|---|---|
+| **A. Proton qua Steam** | Đã có Steam, dùng **Steam Deck**, muốn mở từ thư viện Steam/Game Mode |
+| **B. Proton không cần Steam** (umu-launcher) | Muốn dùng Proton nhưng không muốn thêm vào Steam |
+| **C. Wine** | Đã quen Wine, hoặc distro không có umu-launcher |
+
+Proton là bản Wine do Valve tối ưu cho game: game Windows mở từ Playnite sẽ chạy tốt hơn. Còn giao diện Playnite thì không khác biệt nhiều giữa ba cách.
+
+### A. Proton qua Steam (kể cả Steam Deck)
+1. Tải **`PlaynitePersonal-windows.zip`** và giải nén, ví dụ vào `~/Apps/PlaynitePersonal`. Trên Steam Deck, làm các bước 1–6 trong **Desktop Mode**.
+2. Steam → **Games → Add a Non-Steam Game to My Library…** → **Browse** → đổi bộ lọc sang *All Files* → chọn `Playnite.DesktopApp.exe` → **Add Selected Programs**.
+3. Chuột phải vào mục vừa thêm → **Properties**:
+   - Đổi tên thành `Playnite Personal`. Muốn có icon thì tải [playnite-personal.png](https://github.com/toilabaothien19-web/Playnite-Personal/raw/main/branding/linux/hicolor/256x256/apps/playnite-personal.png) rồi bấm vào ô icon để chọn file đó.
+   - **Launch Options**: `%command% --forcesoftrender`
+   - **Compatibility**: tick *Force the use of a specific Steam Play compatibility tool* → chọn **Proton Experimental** (hoặc **GE-Proton** cài bằng ProtonUp-Qt).
+4. Bấm **Play** một lần rồi tắt. Lần này chưa chạy được vì thiếu .NET; mục đích chỉ là để Steam tạo prefix.
+5. Cài **Protontricks** (Steam Deck: qua app *Discover*; distro khác: Flatpak `com.github.Matoking.protontricks` hoặc package `protontricks`).
+6. Cài .NET Framework 4.8 vào prefix của Playnite. Proton không có sẵn .NET nên bước này bắt buộc.
+   - Giao diện: mở Protontricks → chọn **Non-Steam shortcut: Playnite Personal** → *Select the default wineprefix* → *Install a Windows DLL or component* → tick `dotnet48` và `corefonts` → OK. Chờ cài xong.
+   - Hoặc dùng dòng lệnh: chạy `protontricks -l` để xem số AppID của Playnite Personal, rồi `protontricks <AppID> -q dotnet48 corefonts`. Bản Flatpak thì thay `protontricks` bằng `flatpak run com.github.Matoking.protontricks`.
+7. Bấm **Play**. Trên Steam Deck, Playnite Personal sẽ có trong thư viện ở Game Mode.
+
+Dữ liệu (thư viện game, cài đặt) nằm trong thư mục đã giải nén ở bước 1. Nếu cài `dotnet48` bị lỗi, thử đổi sang GE-Proton, xoá prefix cũ trong `~/.steam/steam/steamapps/compatdata/<AppID>` rồi làm lại từ bước 4.
+
+### B và C. Dùng gói Linux (Proton qua umu-launcher hoặc Wine)
+1. Cài **một** trong hai:
+   - **Proton không cần Steam:** cài `umu-launcher` (Arch: `sudo pacman -S umu-launcher`; Fedora/Ubuntu/Flatpak: xem [trang release của umu-launcher](https://github.com/Open-Wine-Components/umu-launcher/releases)).
+   - **Wine:** `wine` + `winetricks`
+     - Ubuntu/Debian: `sudo dpkg --add-architecture i386 && sudo apt update && sudo apt install wine wine32 wine64 winetricks`
+     - Fedora: `sudo dnf install wine winetricks`
+     - Arch: `sudo pacman -S wine winetricks`
+2. Tải **`PlaynitePersonal-linux.tar.gz`**, giải nén và thêm vào menu ứng dụng:
    ```bash
    mkdir -p ~/Apps
    tar -xzf PlaynitePersonal-linux.tar.gz -C ~/Apps
@@ -84,9 +111,11 @@ Playnite chỉ chạy được trên Windows, nên bản Linux là **chính bả
    ```
 3. Mở **Playnite Personal** từ menu ứng dụng, hoặc chạy `./playnite-personal.sh`.
 
-Lần chạy đầu mất vài phút để cài .NET Framework 4.8 vào Wine. Dữ liệu được lưu ở `~/.local/share/playnite-personal/`. Gỡ bằng `./uninstall.sh` (thêm `--purge` để xoá cả dữ liệu).
+Script tự chọn: nếu có `umu-run` thì dùng **Proton**, không có thì dùng **Wine**. Muốn ép chế độ thì chạy `PLAYNITE_PERSONAL_RUNNER=proton ./playnite-personal.sh` hoặc `PLAYNITE_PERSONAL_RUNNER=wine ./playnite-personal.sh`. Với Proton, mặc định script dùng UMU-Proton (bản Proton của Valve, tự tải về). Muốn GE-Proton thì đặt thêm `PROTONPATH=GE-Proton`.
 
-**Giới hạn:** cửa sổ đăng nhập web của các tích hợp, tay cầm và việc chạy game Linux gốc có thể không hoạt động trong Wine. Chi tiết: [linux/README.md](linux/README.md).
+Lần chạy đầu mất vài phút để tải Proton (nếu dùng Proton) và cài .NET Framework 4.8. Dữ liệu được lưu ở `~/.local/share/playnite-personal/`. Gỡ bằng `./uninstall.sh` (thêm `--purge` để xoá cả dữ liệu).
+
+**Giới hạn chung trên Linux:** cửa sổ đăng nhập web của các tích hợp (Steam/Epic/GOG) và tay cầm có thể không hoạt động. Playnite chỉ nhận game Windows cài trong cùng prefix, không tự nhận game Linux gốc. Chi tiết: [linux/README.md](linux/README.md).
 
 ---
 

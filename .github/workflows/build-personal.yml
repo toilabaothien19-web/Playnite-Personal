@@ -158,8 +158,8 @@ jobs:
           cat > notes.md <<NOTES
           Playnite Personal, based on Playnite ${version} (build ${{ github.run_number }}, commit ${GITHUB_SHA::7}).
 
-          - **Windows 10/11:** \`PlaynitePersonal-windows.zip\`: extract and run \`Playnite.DesktopApp.exe\`.
-          - **Linux (experimental, Wine):** \`PlaynitePersonal-linux.tar.gz\`: extract and run \`./install.sh\`.
+          - **Windows 10/11** (also for **Steam/Proton** on Linux & Steam Deck): \`PlaynitePersonal-windows.zip\`: extract and run \`Playnite.DesktopApp.exe\`.
+          - **Linux (experimental, Proton or Wine):** \`PlaynitePersonal-linux.tar.gz\`: extract and run \`./install.sh\`.
 
           Usage guide: [README](https://github.com/${{ github.repository }}#readme)
           NOTES
