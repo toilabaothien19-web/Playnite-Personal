@@ -31,11 +31,6 @@ namespace Playnite.Services
         {
         }
 
-        public List<string> GetPatrons()
-        {
-            return ExecuteGetRequest<List<string>>("/patreon/patrons");
-        }
-
         public Guid UploadDiagPackage(string diagPath)
         {
             using (var fs = new FileStream(diagPath, FileMode.Open))

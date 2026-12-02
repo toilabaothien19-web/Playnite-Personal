@@ -140,7 +140,6 @@ namespace Playnite
                         { "Cmdline", PlayniteProcess.Cmdline },
                         { "Elevated", PlayniteEnvironment.IsElevated },
                         { "DesktopApp", FileSystem.GetSHA256(PlaynitePaths.DesktopExecutablePath) },
-                        { "FullscreenApp", FileSystem.GetSHA256(PlaynitePaths.FullscreenExecutablePath) },
                         { "Playnite", FileSystem.GetSHA256(PlaynitePaths.PlayniteAssemblyPath) },
                         { "SDK", FileSystem.GetSHA256(PlaynitePaths.PlayniteSDKAssemblyPath) }
                     };

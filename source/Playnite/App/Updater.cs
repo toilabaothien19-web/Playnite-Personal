@@ -31,10 +31,19 @@ namespace Playnite
         private readonly string updateUrl = ConfigurationManager.AppSettings["UpdateUrl"];
         private readonly string updaterPath = Path.Combine(PlaynitePaths.TempPath, "update.exe");
 
+        // [Personal build] Program updates are disabled. The official updater would download the official
+        // installer and install it over this build's folder. Add-on updates are not affected.
+        private static readonly bool programUpdatesEnabled = false;
+
         public bool IsUpdateAvailable
         {
             get
             {
+                if (!programUpdatesEnabled)
+                {
+                    return false;
+                }
+
                 var latest = GetLatestVersion();
                 var current = CurrentVersion;
                 return latest > current;
@@ -112,6 +121,11 @@ namespace Playnite
 
         public void InstallUpdate(ApplicationMode mode)
         {
+            if (!programUpdatesEnabled)
+            {
+                throw new NotSupportedException("Program updates are disabled in this personal build.");
+            }
+
             var portable = PlayniteSettings.IsPortable ? "/PORTABLE" : "";
             var fullscreen = mode == ApplicationMode.Fullscreen ? "/FULLSCREEN" : "";
             logger.Info("Installing new update to {0}, in {1} mode".Format(PlaynitePaths.ProgramPath, portable));

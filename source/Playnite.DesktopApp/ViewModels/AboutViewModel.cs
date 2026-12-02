@@ -16,17 +16,14 @@ namespace Playnite.DesktopApp.ViewModels
 {
     public class AboutViewModel : ObservableObject
     {
-        private static ILogger logger = LogManager.GetLogger();
         private IWindowFactory window;
         private IDialogsFactory dialogs;
-        private IResourceProvider resources;
-        private ServicesClient client;
 
         public string VersionInfo
         {
             get
             {
-                return "Playnite " + Updater.CurrentVersion.ToString(2);
+                return $"{PersonalBuild.ProductName} (Playnite {Updater.CurrentVersion.ToString(2)})";
             }
         }
 
@@ -69,36 +66,7 @@ namespace Playnite.DesktopApp.ViewModels
             get;
         }
 
-        private string patronsList;
-        public string PatronsList
-        {
-            get
-            {
-                if (PlayniteEnvironment.InOfflineMode)
-                {
-                    return string.Empty;
-                }
-
-                try
-                {
-                    if (patronsList == null)
-                    {
-                        patronsList = string.Join(Environment.NewLine, client.GetPatrons());
-                    }
-                }
-                catch (Exception e)
-                {
-                    logger.Error(e, "Failed to get patron list.");
-                }
-
-                return patronsList;
-            }
-        }
-
-        public string PatronsListDownloading
-        {
-            get => resources.GetString("LOCDownloadingLabel");
-        }
+        // [Personal build] Patreon patrons list removed.
 
         public RelayCommand<object> CreateDiagPackageCommand
         {
@@ -130,8 +98,6 @@ namespace Playnite.DesktopApp.ViewModels
         {
             this.window = window;
             this.dialogs = dialogs;
-            this.resources = resources;
-            this.client = client;
 
             var combPath = Path.Combine(PlaynitePaths.ProgramPath, "contributors.txt");
             if (File.Exists(combPath))

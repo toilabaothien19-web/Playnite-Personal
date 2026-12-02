@@ -175,11 +175,9 @@ namespace Playnite.DesktopApp.Controls
             // Extensions
             extensionsItem = AddMenuChild(Items, "LOCExtensions", null);
 
-            // FullScreen
+            // [Personal build] "Switch to Fullscreen Mode" item removed.
             extensionsEndItem = new Separator();
             Items.Add(extensionsEndItem);
-            AddMenuChild(Items, "LOCMenuOpenFullscreen", mainModel.OpenFullScreenCommand, null, "FullscreenModeIcon");
-            Items.Add(new Separator());
 
             // Links
             var linksItem = AddMenuChild(Items, "LOCMenuLinksTitle", null);
@@ -197,13 +195,15 @@ namespace Playnite.DesktopApp.Controls
 
             // About
             AddMenuChild(Items, "LOCMenuAbout", mainModel.OpenAboutCommand, null, "AboutPlayniteIcon");
-            AddMenuChild(Items, "LOCCheckForUpdates", mainModel.CheckForUpdateCommand);
+            // [Personal build] Program updates are disabled, this only checks add-on updates (needs Playnite services).
+            if (!PlayniteEnvironment.InOfflineMode)
+            {
+                AddMenuChild(Items, "LOCCheckForUpdates", mainModel.CheckForUpdateCommand);
+            }
+
             Items.Add(new Separator());
 
-            // Patreon
-            AddMenuChild(Items, "LOCMenuPatreonSupport", GlobalCommands.NavigateUrlCommand, UrlConstants.Patreon, "Images/patreon.png");
-            AddMenuChild(Items, "LOCMenuKofiSupport", GlobalCommands.NavigateUrlCommand, UrlConstants.Kofi, "Images/kofi.png");
-            Items.Add(new Separator());
+            // [Personal build] Patreon / Ko-fi support items removed.
 
             // Exit
             AddMenuChild(Items, "LOCExitAppLabel", mainModel.ShutdownCommand, null, "ExitIcon");

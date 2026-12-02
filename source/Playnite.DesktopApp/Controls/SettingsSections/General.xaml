@@ -30,12 +30,8 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="20">
-        <Border BorderThickness="2" CornerRadius="2" BorderBrush="{DynamicResource WarningBrush}">
-            <TextBlock Margin="12" TextWrapping="Wrap"
-                       Text="{DynamicResource LOCFullscreenSettingsDesktopNotif}"/>
-        </Border>
-
-        <DockPanel Margin="0,15,0,10" LastChildFill="False">
+        <!-- [Personal build] Fullscreen settings notice removed. -->
+        <DockPanel Margin="0,0,0,10" LastChildFill="False">
             <ContentControl Content="{DynamicResource LOCLanguageSettingsLabel}"
                             ContentStringFormat="{}{0} *"
                             VerticalAlignment="Center" Margin="5,0,10,0" />
@@ -97,9 +93,7 @@
                 Content="{DynamicResource LOCSettingsDownloadMetadataOnImport}"
                 IsChecked="{Binding Settings.DownloadMetadataOnImport}"/>
 
-        <CheckBox Name="CheckStartFullscreen" Margin="5,15,5,5"
-                Content="{DynamicResource LOCSettingsStartInFullscreen}"
-                IsChecked="{Binding Settings.StartInFullscreen}"/>
+        <!-- [Personal build] "Launch in Fullscreen Mode" option removed. -->
 
         <CheckBox Name="CheckStartOnBoot" Margin="5,15,5,5"
                 Content="{DynamicResource LOCSettingsStartOnBoot}"

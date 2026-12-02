@@ -1,0 +1,111 @@
+# Playnite Personal (Desktop-only)
+
+Bản cá nhân hoá dựa trên Playnite 10.66 (commit `4673c9e`). Chỉ có Desktop mode, không splash screen, không nút donate, không tự cập nhật, và tách biệt hoàn toàn khỏi bản Playnite chính thức.
+
+Mọi chỗ sửa trong code đều có comment `[Personal build]` để dễ tìm khi merge với upstream:
+
+```
+git grep -n "Personal build"
+```
+
+## Các thay đổi
+
+### 1. Tắt splash screen
+- `Playnite.DesktopApp.csproj`: bỏ item `<SplashScreen Include="SplashScreen.png" />`.
+- `SplashScreen.png`: đã xoá.
+- `ProgramEntry.cs`: bỏ đoạn tạo/hiển thị `SplashScreen`.
+- `DesktopApplication.cs`: bỏ field `splashScreen`, constructor không còn nhận tham số splash.
+
+### 2. Xoá Patreon / Ko-fi
+- `Playnite/UrlConstants.cs`: xoá hằng `Patreon`, `Kofi`.
+- `Controls/Menus/MainMenu.cs`: xoá 2 mục "Support on Patreon" / "Support on Ko-fi" trong menu chính.
+  (Ở bản Desktop không có `OpenPatreonCommand` / `OpenKofiCommand`, hai command đó chỉ có trong FullscreenApp, project này đã bị bỏ khỏi build.)
+- `Windows/AboutWindow.xaml` + `ViewModels/AboutViewModel.cs`: xoá tab "Special thanks" (thông điệp Patreon + danh sách patron tải từ server).
+- `Playnite/Services/ServicesClient.cs`: xoá `GetPatrons()`.
+- `Themes/Desktop/Default/Images/patreon.png`, `kofi.png`: đã xoá.
+- `.github/FUNDING.yml` (nút Sponsor trên GitHub): đã xoá.
+
+### 3. Icon ứng dụng (chuẩn bị chỗ thay)
+- `Playnite.DesktopApp.csproj` có property `PersonalAppIcon` (mặc định `Themes\Desktop\Default\Images\applogo.ico`), `ApplicationIcon` lấy từ property này.
+- Icon này dùng cho file .exe, icon cửa sổ chính và tray. Các file liên quan trong `Themes/Desktop/Default/Images/`:
+
+  | File | Dùng cho |
+  |---|---|
+  | `applogo.ico` | Icon .exe, cửa sổ chính, tray (mặc định) |
+  | `applogo_black.ico`, `applogo_white.ico` | Tray icon khi chọn kiểu đen/trắng trong Settings |
+  | `applogo.png` | Logo nút menu chính, sidebar, cửa sổ About |
+
+- Cách thay nhanh: `.\build-personal.ps1 -IconPath D:\icon.ico [-LogoPngPath D:\logo.png]` (script chép đè 3 file .ico và file .png ở trên), hoặc tự chép đè rồi build.
+- File .ico nên chứa nhiều kích thước (16, 24, 32, 48, 64, 256 px).
+
+### 4. Tắt Fullscreen mode
+- `Playnite.slnx`: bỏ `Playnite.FullscreenApp` và `Playnite.FullscreenApp.Tests` (tương đương "unload" trong Visual Studio). Source của FullscreenApp vẫn để nguyên trên đĩa vì Toolbox tham chiếu vài file XAML của nó, nhưng project này **không còn biên dịch được** (do đã xoá `UrlConstants.Patreon/Kofi`).
+- `build/build.xml`, `build/build.ps1`: bỏ bước build và hash `Playnite.FullscreenApp`.
+- Menu chính, menu tray: xoá "Switch to Fullscreen Mode".
+- `MainWindow.xaml`: xoá key binding F11. `DesktopAppViewModel_Commands.cs`: xoá `OpenFullScreenCommand`.
+- `DesktopAppViewModel.cs`: xoá `SwitchToFullscreenMode()`, mục chuyển chế độ trong ô tìm kiếm, và xử lý "nút Guide của tay cầm chuyển sang Fullscreen".
+- `DesktopApplication.SwitchAppMode()`: mọi yêu cầu chuyển sang Fullscreen (từ dòng lệnh `--startfullscreen` hoặc từ instance khác) chỉ đưa cửa sổ Desktop lên.
+- `PlayniteApplication.cs`: không bao giờ khởi động lại vào `Playnite.FullscreenApp.exe` (bỏ qua setting "Launch in Fullscreen Mode" và tham số `--startfullscreen`).
+- Settings: xoá checkbox "Launch in Fullscreen Mode", "Guide button switches to Fullscreen mode", ô chọn theme Fullscreen, và thông báo về setting Fullscreen.
+- Cửa sổ Add-ons: ẩn mục theme Fullscreen (Installed / Browse).
+- `GamesEditor.cs`: xoá task "Switch to Fullscreen Mode" trong jump list ở taskbar.
+- `Diagnostic.cs`: không băm `Playnite.FullscreenApp.exe` nữa (file không tồn tại sẽ làm hỏng gói chẩn đoán).
+
+### 5. Đổi tên và tách khỏi bản chính thức
+- `Playnite.DesktopApp.csproj`: property `PersonalProductName` = `Playnite Personal` → `AssemblyTitle`, `Product` (= `AssemblyProduct`), `Description`. **Đổi tên chỉ cần sửa một chỗ này**; lúc chạy, `PersonalBuild.ProductName` đọc lại giá trị từ `AssemblyProduct` của file .exe (tiêu đề cửa sổ/taskbar, tooltip tray, cửa sổ About, tên shortcut khởi động cùng Windows).
+- File mới `Playnite/PersonalBuild.cs` gom các tên riêng:
+
+  | Thứ | Bản chính thức | Bản cá nhân |
+  |---|---|---|
+  | Mutex phát hiện instance | `PlayniteInstaceMutex` | `PlaynitePersonalInstanceMutex` |
+  | Named pipe nhận lệnh | `net.pipe://localhost/PlaynitePipe` (từ Common.config) | `net.pipe://localhost/PlaynitePersonalPipe` (hardcode) |
+  | Thư mục %AppData% / %TEMP% | `Playnite` | `PlaynitePersonal` |
+  | Shortcut trong Startup | `Playnite.lnk` | `Playnite Personal.lnk` |
+
+- `PlayniteApplication.IsProcessPlayniteProcess()`: chỉ tính các process chạy từ đúng file .exe của bản này, nên Playnite chính thức đang chạy không làm bản cá nhân tự thoát hay chờ.
+- Không đăng ký URI `playnite://` và liên kết file `.pext` / `.pthm` vào registry (HKCU\Software\Classes) nữa, để không giành quyền của bản chính thức.
+- Shortcut game ngoài Desktop giờ là file `.lnk` gọi thẳng `Playnite.DesktopApp.exe --start <id>` của bản này (trước là `.url` dùng `playnite://`).
+- `Updater.cs`: tắt cập nhật chương trình (updater chính thức sẽ tải installer chính thức và cài đè lên thư mục của bản này). Cập nhật add-on không bị ảnh hưởng.
+- Bản build ra là **portable** (không có `unins000.exe`), nên toàn bộ dữ liệu (library, config, cache, extensions) nằm ngay trong thư mục chương trình.
+
+### 6. Giao diện
+Không có yêu cầu UI cụ thể nên theme `Themes/Desktop/Default/` giữ nguyên, chỉ bỏ những phần đã nêu ở trên.
+
+## Build (Windows)
+
+### Yêu cầu
+- Windows 10/11.
+- Visual Studio 2026 hoặc 2022 (17.8 trở lên) với workload **.NET desktop development** và **.NET Framework 4.6.2 targeting pack** (project dùng `net462`, WPF, C# 12).
+- Internet để restore NuGet (có feed riêng `https://nuget.playnite.link`, đã khai báo trong `source/nuget.config`).
+
+### Cách 1: script (khuyến nghị)
+Mở PowerShell trong thư mục `build`:
+
+```powershell
+# Release, xuất ra build\PlaynitePersonal
+.\build-personal.ps1
+
+# Kèm icon mới, chép extension tích hợp sẵn + Common.config từ bản chính thức, và nén zip
+.\build-personal.ps1 -IconPath D:\branding\app.ico `
+                     -OfficialPlaynitePath "$env:LOCALAPPDATA\Playnite" `
+                     -Package
+```
+
+Nếu PowerShell chặn script: `powershell -ExecutionPolicy Bypass -File .\build-personal.ps1`
+
+Kết quả: `build\PlaynitePersonal\Playnite.DesktopApp.exe` (portable, chạy được ngay) và `build\PlaynitePersonal.zip` nếu có `-Package`.
+
+### Cách 2: GitHub Actions (không cần cài gì)
+Mỗi lần push lên nhánh `master`, workflow `.github/workflows/build-personal.yml` build trên máy Windows của GitHub. Nó tự tải bản portable chính thức cùng phiên bản để lấy `Extensions` và `Common.config`, rồi đưa kết quả lên mục **Artifacts** của lần chạy (tab Actions → chọn lần chạy → tải `PlaynitePersonal-<số>`). Có thể chạy tay bằng nút **Run workflow**. Repo private tốn phút Actions (máy Windows tính x2), mỗi lần build khoảng 10–15 phút.
+
+### Cách 3: Visual Studio
+Mở `source\Playnite.slnx`, chọn cấu hình `Release` (hoặc `Debug`) và platform `x86`, đặt `Playnite.DesktopApp` làm startup project, rồi Build. Khi chạy từ VS, các cửa sổ web (đăng nhập thư viện...) cần `Playnite.BrowserProcess.exe` nằm cạnh `Playnite.DesktopApp.exe`; script ở cách 1 đã tự gom tất cả vào một thư mục.
+
+## Lưu ý quan trọng
+
+1. **Library integrations (Steam, Epic, GOG...) không nằm trong repo này.** Chúng được build từ repo PlayniteExtensions và đóng gói kèm bản chính thức. Cách đơn giản nhất: dùng `-OfficialPlaynitePath` trỏ tới thư mục chương trình Playnite chính thức **cùng phiên bản 10.66** (bản cài đặt mặc định ở `%LOCALAPPDATA%\Playnite`, hoặc thư mục giải nén bản portable). Script chỉ đọc, không sửa gì ở đó.
+2. **Common.config**: file trong repo là cấu hình dev (`OfflineMode=True`, URL localhost), nên trình duyệt Add-ons và kiểm tra cập nhật add-on bị tắt và mục "Check for updates" bị ẩn. Chép `Common.config` từ bản chính thức (script làm sẵn qua `-OfficialPlaynitePath`) để bật lại. Pipe đã hardcode nên chép file này sang không làm hai bản dính vào nhau.
+3. **Cài add-on**: link `playnite://` trên trang add-on sẽ mở bản chính thức (hoặc không mở gì). Với bản cá nhân, cài qua cửa sổ Add-ons hoặc **kéo thả file `.pext` / `.pthm` vào cửa sổ chính**.
+4. **Chạy song song với bản chính thức**: bản cá nhân bỏ qua bản chính thức. Nhưng bản chính thức (không sửa được) vẫn coi mọi process tên `Playnite.DesktopApp` là "Playnite khác đang chạy", nên nếu mở bản chính thức trong khi bản cá nhân đang chạy, nó có thể tự thoát. Tránh chạy cả hai cùng lúc. (Muốn khắc phục hẳn thì phải đổi tên file .exe; việc đó đụng tới nhiều đường dẫn cứng và theme tuỳ chỉnh nên chưa làm.)
+5. **Chuyển dữ liệu từ bản chính thức (tuỳ chọn)**: đóng cả hai bản, chép `library`, `config.json`, `ExtensionsData`, `Themes` từ `%AppData%\Playnite` vào thư mục bản cá nhân, sau đó mở `config.json` và đổi `DatabasePath` thành `"{PlayniteDir}\\library"`.
+6. Build Release bật `TreatWarningsAsErrors` (theo `source/Directory.Build.props`).

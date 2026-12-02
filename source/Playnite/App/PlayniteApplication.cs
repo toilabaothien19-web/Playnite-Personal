@@ -35,7 +35,8 @@ namespace Playnite
     public abstract class PlayniteApplication : ObservableObject, IPlayniteApplication
     {
         private ILogger logger = LogManager.GetLogger();
-        private const string instanceMuxet = "PlayniteInstaceMutex";
+        // [Personal build] Own mutex name, an official Playnite instance must not be detected as "already running".
+        private const string instanceMuxet = PersonalBuild.InstanceMutexName;
         private Mutex appMutex;
         public bool ResourcesReleased { get; private set; } = false;
         private PipeService pipeService;
@@ -162,7 +163,7 @@ namespace Playnite
                         .WaitAndRetry(3, a => TimeSpan.FromSeconds(3))
                         .Execute(() => pipeService = new PipeService());
                 pipeService.CommandExecuted += PipeService_CommandExecuted;
-                pipeServer = new PipeServer(PlayniteSettings.GetAppConfigValue("PipeEndpoint"));
+                pipeServer = new PipeServer(PersonalBuild.PipeEndpoint);
                 pipeServer.StartServer(pipeService);
             }
             catch (Exception exc) when (!PlayniteEnvironment.ThrowAllErrors)
@@ -224,19 +225,12 @@ namespace Playnite
                     AppSettings = settings;
                 }
 
+                // [Personal build] Fullscreen mode is disabled. "Launch in Fullscreen Mode" setting and
+                // --startfullscreen argument are ignored, the app never relaunches into Playnite.FullscreenApp.exe.
                 var relaunchPath = string.Empty;
-                if (AppSettings.StartInFullscreen && mode == ApplicationMode.Desktop && !CmdLine.StartInDesktop)
-                {
-                    relaunchPath = PlaynitePaths.FullscreenExecutablePath;
-                }
-
                 if (CmdLine.StartInDesktop && mode != ApplicationMode.Desktop)
                 {
                     relaunchPath = PlaynitePaths.DesktopExecutablePath;
-                }
-                else if (CmdLine.StartInFullscreen && mode != ApplicationMode.Fullscreen)
-                {
-                    relaunchPath = PlaynitePaths.FullscreenExecutablePath;
                 }
 
                 if (!relaunchPath.IsNullOrEmpty())
@@ -661,8 +655,7 @@ namespace Playnite
                         Restart(new CmdLineOptions
                         {
                             StartClosedToTray = CmdLine.StartClosedToTray,
-                            HideSplashScreen = CmdLine.HideSplashScreen,
-                            StartInFullscreen = CmdLine.StartInFullscreen
+                            HideSplashScreen = CmdLine.HideSplashScreen
                         }, false);
                     }
                 }
@@ -970,7 +963,7 @@ namespace Playnite
                         .WaitAndRetry(3, a => TimeSpan.FromSeconds(3))
                         .Execute(() =>
                         {
-                            var client = new PipeClient(PlayniteSettings.GetAppConfigValue("PipeEndpoint"));
+                            var client = new PipeClient(PersonalBuild.PipeEndpoint);
                             if (!CmdLine.Start.IsNullOrEmpty())
                             {
                                 client.InvokeCommand(CmdlineCommand.Start, [CmdLine.Start, CmdLine.ActionIndex?.ToString()]);
@@ -1094,23 +1087,8 @@ namespace Playnite
                 logger.Error(exc, "Failed to register Playnite to start on boot.");
             }
 
-            try
-            {
-                SystemIntegration.RegisterPlayniteUriProtocol();
-            }
-            catch (Exception exc) when (!PlayniteEnvironment.ThrowAllErrors)
-            {
-                logger.Error(exc, "Failed to register playnite URI scheme.");
-            }
-
-            try
-            {
-                SystemIntegration.RegisterFileExtensions();
-            }
-            catch (Exception exc) when (!PlayniteEnvironment.ThrowAllErrors)
-            {
-                logger.Error(exc, "Failed to register playnite extensions.");
-            }
+            // [Personal build] playnite:// URI scheme and .pext/.pthm file associations are NOT registered.
+            // They live in HKCU\Software\Classes and would hijack the official Playnite installation.
 
             return true;
         }
@@ -1741,7 +1719,22 @@ namespace Playnite
 
         public static bool IsProcessPlayniteProcess(Process process)
         {
-            return process.ProcessName.StartsWith("Playnite.DesktopApp") || process.ProcessName.StartsWith("Playnite.FullscreenApp");
+            // [Personal build] Only processes started from this build's own executable count as "our" instances,
+            // so an official Playnite (Desktop or Fullscreen) running at the same time is ignored.
+            if (!process.ProcessName.StartsWith("Playnite.DesktopApp", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            try
+            {
+                return process.TryGetMainModuleFileName(out var path) &&
+                    string.Equals(Path.GetFullPath(path), Path.GetFullPath(PlaynitePaths.DesktopExecutablePath), StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         public abstract PlayniteAPI GetApiInstance(ExtensionManifest pluginOwner);

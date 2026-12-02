@@ -10,8 +10,9 @@
         xmlns:c="clr-namespace:Playnite.Controls;assembly=Playnite"
         xmlns:cv="clr-namespace:Playnite.DesktopApp.Controls.Views"
         xmlns:pmrk="clr-namespace:Playnite.DesktopApp.Markup"
+        xmlns:pbuild="clr-namespace:Playnite;assembly=Playnite"
         mc:Ignorable="d"
-        Title="Playnite" ShowTitle="False"
+        Title="{x:Static pbuild:PersonalBuild.ProductName}" ShowTitle="False"
         Width="1460" Height="950"
         MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterScreen"
@@ -38,9 +39,7 @@
         <KeyBinding Command="{Binding OpenSettingsCommand}"
                 Key ="{Binding OpenSettingsCommand.Gesture.Key}"
                 Modifiers="{Binding OpenSettingsCommand.Gesture.Modifiers}" />
-        <KeyBinding Command="{Binding OpenFullScreenCommand}"
-                Key ="{Binding OpenFullScreenCommand.Gesture.Key}"
-                Modifiers="{Binding OpenFullScreenCommand.Gesture.Modifiers}" />
+        <!-- [Personal build] F11 (switch to Fullscreen mode) key binding removed. -->
         <KeyBinding Command="{Binding ReloadScriptsCommand}"
                 Key ="{Binding ReloadScriptsCommand.Gesture.Key}"
                 Modifiers="{Binding ReloadScriptsCommand.Gesture.Modifiers}" />

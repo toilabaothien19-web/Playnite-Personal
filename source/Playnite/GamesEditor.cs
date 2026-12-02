@@ -1020,7 +1020,9 @@ namespace Playnite
         {
             try
             {
-                var path = Environment.ExpandEnvironmentVariables(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Paths.GetSafePathName(game.Name) + ".url"));
+                // [Personal build] .lnk pointing directly to this build's executable instead of a playnite:// .url shortcut,
+                // because the playnite:// URI scheme belongs to the official installation.
+                var path = Environment.ExpandEnvironmentVariables(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Paths.GetSafePathName(game.Name) + ".lnk"));
                 string icon = string.Empty;
 
                 if (!game.Icon.IsNullOrEmpty())
@@ -1055,7 +1057,8 @@ namespace Playnite
                 }
 
                 var args = new CmdLineOptions() { Start = game.Id.ToString() }.ToString();
-                Programs.CreateUrlShortcut($"playnite://playnite/start/{game.Id}", icon, path);
+                FileSystem.PrepareSaveFile(path);
+                Programs.CreateShortcut(PlaynitePaths.DesktopExecutablePath, args, icon, path);
             }
             catch (Exception exc) when (!PlayniteEnvironment.ThrowAllErrors)
             {
@@ -1244,13 +1247,8 @@ namespace Playnite
                         jumpList.JumpItems.Add(task);
                     }
 
-                    if (Application.Mode == ApplicationMode.Desktop)
-                        jumpList.JumpItems.Add(new JumpTask
-                        {
-                            Title = resources.GetString(LOC.MenuOpenFullscreen),
-                            ApplicationPath = PlaynitePaths.FullscreenExecutablePath
-                        });
-                    else
+                    // [Personal build] "Switch to Fullscreen Mode" taskbar jump list task removed.
+                    if (Application.Mode != ApplicationMode.Desktop)
                         jumpList.JumpItems.Add(new JumpTask
                         {
                             Title = resources.GetString(LOC.BackToDesktopMode),

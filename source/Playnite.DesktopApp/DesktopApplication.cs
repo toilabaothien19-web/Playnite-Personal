@@ -41,7 +41,6 @@ namespace Playnite.DesktopApp
     {
         private ILogger logger = LogManager.GetLogger();
         private TaskbarIcon trayIcon;
-        private SplashScreen splashScreen;
         private bool sdlInitialized = false;
         private volatile bool exitSDLEventLoop = false;
 
@@ -61,10 +60,9 @@ namespace Playnite.DesktopApp
             get => PlayniteApplication.Current == null ? null : (DesktopApplication)PlayniteApplication.Current;
         }
 
-        public DesktopApplication(Func<Application> appInitializer, SplashScreen splashScreen, CmdLineOptions cmdLine)
+        public DesktopApplication(Func<Application> appInitializer, CmdLineOptions cmdLine)
             : base(appInitializer, ApplicationMode.Desktop, cmdLine)
         {
-            this.splashScreen = splashScreen;
         }
 
         public override void ConfigureViews()
@@ -102,7 +100,6 @@ namespace Playnite.DesktopApp
             StartUpdateCheckerAsync();
 #pragma warning restore CS4014
             ProcessArguments();
-            splashScreen?.Close(new TimeSpan(0));
             return true;
         }
 
@@ -187,6 +184,7 @@ namespace Playnite.DesktopApp
                         MenuActivation = PopupActivationMode.LeftOrRightClick,
                         DoubleClickCommand = MainModel.ShowWindowCommand,
                         Icon = GetTrayIcon(),
+                        ToolTipText = PersonalBuild.ProductName,
                         Visibility = Visibility.Visible,
                         ContextMenu = new TrayContextMenu(MainModel)
                     };
@@ -324,14 +322,13 @@ namespace Playnite.DesktopApp
 
         public override void SwitchAppMode(ApplicationMode mode)
         {
+            // [Personal build] Fullscreen mode is not available, any mode switch request just brings Desktop window up.
             if (mode == ApplicationMode.Fullscreen)
             {
-                MainModel?.SwitchToFullscreenMode();
+                logger.Warn("Fullscreen mode is disabled in this build, ignoring switch request.");
             }
-            else
-            {
-                Restore();
-            }
+
+            Restore();
         }
 
         public override PlayniteAPI GetApiInstance(ExtensionManifest pluginOwner)

@@ -45,7 +45,8 @@ namespace Playnite
         public static void SetBootupStateRegistration(bool runOnBootup, bool startClosed)
         {
             var startupPath = Environment.GetFolderPath(Environment.SpecialFolder.Startup, Environment.SpecialFolderOption.Create);
-            var shortcutPath = Path.Combine(startupPath, "Playnite.lnk");
+            // [Personal build] Own shortcut name. Using "Playnite.lnk" would overwrite (or delete) the official one.
+            var shortcutPath = Path.Combine(startupPath, Paths.GetSafePathName(PersonalBuild.ProductName) + ".lnk");
             if (runOnBootup)
             {
                 var args = new CmdLineOptions()

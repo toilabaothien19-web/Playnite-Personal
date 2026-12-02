@@ -24,7 +24,7 @@
     </UserControl.Resources>
 
     <StackPanel Margin="20">
-        <GridEx AutoLayoutColumns="4" RowCount="2" ColumnCount="4">
+        <GridEx AutoLayoutColumns="4" RowCount="1" ColumnCount="4">
             <ContentControl VerticalAlignment="Center"
                             Content="{DynamicResource LOCSettingsSkin}"
                             ContentStringFormat="{}{0} *"/>
@@ -45,22 +45,7 @@
                     <Run Text="{DynamicResource LOCSettingsCreateThemes}" />
                 </Hyperlink>
             </TextBlock>
-
-            <ContentControl VerticalAlignment="Center" Margin="0,15,0,0"
-                            Content="{DynamicResource LOCSettingsSkinFullscreen}"
-                            ContentStringFormat="{}{0} *"/>
-            <ComboBox Margin="10,15,0,0" MinWidth="150"
-                      ItemsSource="{Binding AvailableFullscreenThemes}"
-                      SelectedValue="{Binding FullscreenSettings.Theme}"
-                      SelectedValuePath="Id"
-                      DisplayMemberPath="Name" />
-            <TextBlock Margin="20,15,0,0" VerticalAlignment="Center">
-                <Hyperlink Command="{x:Static pcmd:GlobalCommands.NavigateUrlCommand}"
-                           CommandParameter="https://playnite.link/addons.html#themesFullscreen">
-                    <Run Text="{DynamicResource LOCSettingsGetThemes}" />
-                </Hyperlink>
-            </TextBlock>
-            <Canvas/>
+            <!-- [Personal build] Fullscreen theme selector removed. -->
         </GridEx>
 
         <StackPanel Orientation="Horizontal" Margin="0,20,0,5">

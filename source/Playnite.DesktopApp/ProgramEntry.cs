@@ -76,17 +76,10 @@ namespace Playnite.DesktopApp
                 return;
             }
 
-            SplashScreen splash = null;
-            var procCount = Process.GetProcesses().Where(a => PlayniteApplication.IsProcessPlayniteProcess(a)).Count();
-            if (cmdLine.Start.IsNullOrEmpty() && !cmdLine.HideSplashScreen && procCount == 1)
-            {
-                splash = new SplashScreen("SplashScreen.png");
-                splash.Show(false);
-            }
-
+            // [Personal build] Splash screen removed completely.
             PlayniteSettings.ConfigureLogger();
             LogManager.GetLogger().Info($"App arguments: '{string.Join(",", args)}'");
-            var app = new DesktopApplication(() => new App(), splash, cmdLine);
+            var app = new DesktopApplication(() => new App(), cmdLine);
             app.Run();
         }
     }

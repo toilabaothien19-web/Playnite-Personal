@@ -1,0 +1,56 @@
+name: Build Playnite Personal
+
+on:
+  push:
+    branches: [ master ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Built-in library integrations (Steam, Epic, GOG...) are not part of this repository.
+      # Take them, together with the production Common.config, from the official portable
+      # release of the same version. Skipped (with a warning) if no matching release is found.
+      - name: Download official Playnite (built-in extensions)
+        id: official
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content source/Playnite/Playnite.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          Write-Host "Source version: $version"
+          $zipName = gh release view $version --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>$null |
+              Where-Object { $_ -like '*.zip' } | Select-Object -First 1
+          if (!$zipName)
+          {
+              Write-Host "::warning::No official portable zip found for Playnite $version, building without built-in extensions."
+              exit 0
+          }
+
+          gh release download $version --repo JosefNemec/Playnite --pattern $zipName --dir "$env:RUNNER_TEMP/official"
+          $extractDir = Join-Path $env:RUNNER_TEMP "official/extracted"
+          Expand-Archive -Path (Join-Path $env:RUNNER_TEMP "official/$zipName") -DestinationPath $extractDir -Force
+          "path=$extractDir" >> $env:GITHUB_OUTPUT
+
+      - name: Build (Release, x86)
+        shell: pwsh
+        run: |
+          $officialArgs = @{}
+          if ('${{ steps.official.outputs.path }}') { $officialArgs.OfficialPlaynitePath = '${{ steps.official.outputs.path }}' }
+          ./build/build-personal.ps1 -Configuration Release -AllowWarnings @officialArgs
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlaynitePersonal-${{ github.run_number }}
+          path: build/PlaynitePersonal/
+          if-no-files-found: error

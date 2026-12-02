@@ -1,12 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- [Personal build] Branding. Change PersonalProductName to rename the app (file properties, About window, startup shortcut). -->
+  <PropertyGroup>
+    <PersonalProductName>Playnite Personal</PersonalProductName>
+    <!-- Drop-in icon: replace this .ico file (or point the property elsewhere). It is used for the .exe, main window and tray. -->
+    <PersonalAppIcon>Themes\Desktop\Default\Images\applogo.ico</PersonalAppIcon>
+  </PropertyGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyTitle>Playnite Desktop Application</AssemblyTitle>
+    <AssemblyTitle>$(PersonalProductName)</AssemblyTitle>
+    <Product>$(PersonalProductName)</Product>
+    <Description>$(PersonalProductName) - Desktop-only personal build based on Playnite</Description>
     <Copyright>Copyright © Josef Nemec 2026</Copyright>
     <TargetFramework>net462</TargetFramework>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Themes\Desktop\Default\Images\applogo.ico</ApplicationIcon>
+    <ApplicationIcon>$(PersonalAppIcon)</ApplicationIcon>
     <RuntimeIdentifier>win-x86</RuntimeIdentifier>
     <Platforms>x86</Platforms>
     <OutputPath>bin</OutputPath>
@@ -29,10 +38,6 @@
     <Resource Include="..\..\references\Fonts\icofont.ttf">
       <Link>Fonts\icofont.ttf</Link>
     </Resource>
-  </ItemGroup>
-
-  <ItemGroup>
-    <SplashScreen Include="SplashScreen.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -68,7 +73,8 @@
     <PackageReference Include="VirtualizingWrapPanel" version="2.5.4" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <PostBuildEvent>SETX PLAYNITE_SLN $(SolutionDir)</PostBuildEvent>
+  <!-- [Personal build] Only for VS designer theme preview. Skipped when SolutionDir is unknown, quoted so paths with spaces work. -->
+  <PropertyGroup Condition="'$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">
+    <PostBuildEvent>SETX PLAYNITE_SLN "$(SolutionDir.TrimEnd('\'))"</PostBuildEvent>
   </PropertyGroup>
 </Project>

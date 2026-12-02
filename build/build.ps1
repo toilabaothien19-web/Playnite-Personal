@@ -200,7 +200,6 @@ if (!$SkipBuild)
     # This is needed because of .NET compiler generating wrong redirects for System.Runtime.InteropServices.RuntimeInformation,
     # so we need to just outright remove those. Won't be needed after update to .NET 4.8, so remove then.
     Join-Path $OutputDir "Playnite.DesktopApp.exe.config" | FixAppConfig
-    Join-Path $OutputDir "Playnite.FullscreenApp.exe.config" | FixAppConfig
 }
 
 New-Folder $InstallerDir
@@ -219,7 +218,6 @@ if ($Package)
     "Playnite" = (Get-FileHash (Join-Path $OutputDir "Playnite.dll") -Algorithm SHA256).Hash;
     "SDK" = (Get-FileHash (Join-Path $OutputDir "Playnite.SDK.dll") -Algorithm SHA256).Hash;
     "DesktopApp" = (Get-FileHash (Join-Path $OutputDir "Playnite.DesktopApp.exe") -Algorithm SHA256).Hash;
-    "FullscreenApp" = (Get-FileHash (Join-Path $OutputDir "Playnite.FullscreenApp.exe") -Algorithm SHA256).Hash;
 } | ConvertTo-Json
 
 return $true

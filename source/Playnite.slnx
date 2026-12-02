@@ -6,9 +6,6 @@
     <Project Path="Tests/Playnite.DesktopApp.Tests/Playnite.DesktopApp.Tests.csproj">
       <Platform Project="x86" />
     </Project>
-    <Project Path="Tests/Playnite.FullscreenApp.Tests/Playnite.FullscreenApp.Tests.csproj">
-      <Platform Project="x86" />
-    </Project>
     <Project Path="Tests/Playnite.Tests/Playnite.Tests.csproj">
       <BuildDependency Project="Tests/TestApp/TestApp.csproj" />
       <BuildDependency Project="Tests/TestGameLibrary/TestGameLibrary.csproj" />
@@ -37,9 +34,6 @@
   </Project>
   <Project Path="Playnite.Deps/Playnite.Deps.csproj" />
   <Project Path="Playnite.DesktopApp/Playnite.DesktopApp.csproj">
-    <Platform Project="x86" />
-  </Project>
-  <Project Path="Playnite.FullscreenApp/Playnite.FullscreenApp.csproj">
     <Platform Project="x86" />
   </Project>
   <Project Path="Playnite/Playnite.csproj">

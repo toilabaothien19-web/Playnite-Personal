@@ -33,9 +33,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <CheckBox Content="{DynamicResource LOCGuideButtonFullscreenSwitch}"
-                  Margin="0,15,0,0"
-                  IsEnabled="{Binding Settings.EnableGameControllerSupport}"
-                  IsChecked="{Binding Settings.GuideControllerButtonSwitchesFullscreen}"/>
+        <!-- [Personal build] "Guide button switches to Fullscreen mode" option removed. -->
     </StackPanel>
 </UserControl>
