@@ -19,7 +19,7 @@ jobs:
 
       # Built-in library integrations (Steam, Epic, GOG...) are not part of this repository.
       # Take them, together with the production Common.config, from the official portable
-      # release of the same version. Skipped (with a warning) if no matching release is found.
+      # package (<version>.7z) of the same version, or the newest one available.
       - name: Download official Playnite (built-in extensions)
         id: official
         shell: pwsh
@@ -36,22 +36,30 @@ jobs:
           {
               $names = @(gh release view $t --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>&1 | ForEach-Object { "$_" })
               Write-Host "Release ${t}: $($names -join ', ')"
-              $zip = $names | Where-Object { $_ -like '*.zip' } | Select-Object -First 1
+              # Portable package is published as <version>.7z (older releases: .zip)
+              $zip = $names | Where-Object { $_ -like '*.7z' -or $_ -like '*.zip' } | Select-Object -First 1
               if ($zip) { $tag = $t; $zipName = $zip; break }
           }
 
           if (!$zipName)
           {
-              Write-Host "::warning::No official portable zip found, building without built-in extensions."
+              Write-Host "::warning::No official portable package found, building without built-in extensions."
               exit 0
           }
 
           Write-Host "Using official release $tag ($zipName)"
           gh release download $tag --repo JosefNemec/Playnite --pattern $zipName --dir "$env:RUNNER_TEMP/official"
           $extractDir = Join-Path $env:RUNNER_TEMP "official/extracted"
-          Expand-Archive -Path (Join-Path $env:RUNNER_TEMP "official/$zipName") -DestinationPath $extractDir -Force
-          Get-ChildItem $extractDir | Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.Name)" }
-          "path=$extractDir" >> $env:GITHUB_OUTPUT
+          7z x (Join-Path $env:RUNNER_TEMP "official/$zipName") "-o$extractDir" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Failed to extract $zipName" }
+
+          # Locate the program folder inside the archive (it may be nested).
+          $exe = Get-ChildItem $extractDir -Recurse -Filter "Playnite.DesktopApp.exe" | Select-Object -First 1
+          if (!$exe) { throw "Playnite.DesktopApp.exe not found in $zipName" }
+          $programDir = $exe.DirectoryName
+          Write-Host "Official program folder: $programDir"
+          Get-ChildItem (Join-Path $programDir "Extensions") -Directory -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  extension: $($_.Name)" }
+          "path=$programDir" >> $env:GITHUB_OUTPUT
 
       - name: Build (Release, x86)
         shell: pwsh
