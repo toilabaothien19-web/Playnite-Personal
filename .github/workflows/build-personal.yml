@@ -28,17 +28,29 @@ jobs:
         run: |
           $version = ([xml](Get-Content source/Playnite/Playnite.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           Write-Host "Source version: $version"
-          $zipName = gh release view $version --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>$null |
-              Where-Object { $_ -like '*.zip' } | Select-Object -First 1
+
+          # Prefer the release matching the source version, otherwise the newest release that has a portable zip.
+          $tags = @($version) + @(gh release list --repo JosefNemec/Playnite --limit 15 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          $tag = $null; $zipName = $null
+          foreach ($t in ($tags | Select-Object -Unique))
+          {
+              $zip = gh release view $t --repo JosefNemec/Playnite --json assets --jq '.assets[].name' 2>$null |
+                  Where-Object { $_ -like '*.zip' } | Select-Object -First 1
+              if ($zip) { $tag = $t; $zipName = $zip; break }
+              Write-Host "Release $t has no portable zip (or does not exist)."
+          }
+
           if (!$zipName)
           {
-              Write-Host "::warning::No official portable zip found for Playnite $version, building without built-in extensions."
+              Write-Host "::warning::No official portable zip found, building without built-in extensions."
               exit 0
           }
 
-          gh release download $version --repo JosefNemec/Playnite --pattern $zipName --dir "$env:RUNNER_TEMP/official"
+          Write-Host "Using official release $tag ($zipName)"
+          gh release download $tag --repo JosefNemec/Playnite --pattern $zipName --dir "$env:RUNNER_TEMP/official"
           $extractDir = Join-Path $env:RUNNER_TEMP "official/extracted"
           Expand-Archive -Path (Join-Path $env:RUNNER_TEMP "official/$zipName") -DestinationPath $extractDir -Force
+          Get-ChildItem $extractDir | Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.Name)" }
           "path=$extractDir" >> $env:GITHUB_OUTPUT
 
       - name: Build (Release, x86)

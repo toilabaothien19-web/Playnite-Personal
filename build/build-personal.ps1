@@ -127,7 +127,9 @@ else
 Write-Step "Restoring NuGet packages"
 foreach ($proj in "Playnite.DesktopApp\Playnite.DesktopApp.csproj", "Playnite.BrowserProcess\Playnite.BrowserProcess.csproj")
 {
-    Invoke-MSBuild @((Join-Path $sourceDir $proj), "-t:Restore", "-p:Platform=x86", "-p:Configuration=$Configuration", "-nologo", "-v:m")
+    # NuGetAudit=false: upstream pins old AngleSharp/LiteDB/Newtonsoft.Json versions with known advisories;
+    # in Release (TreatWarningsAsErrors) those audit warnings would fail the restore.
+    Invoke-MSBuild @((Join-Path $sourceDir $proj), "-t:Restore", "-p:Platform=x86", "-p:Configuration=$Configuration", "-p:NuGetAudit=false", "-nologo", "-v:m")
 }
 
 Write-Step "Building ($Configuration, x86)"
@@ -140,7 +142,8 @@ $buildArgs = @(
     "-p:Configuration=$Configuration",
     "-p:Platform=x86",
     "-p:SolutionDir=$sourceDir",
-    "-p:OutputPath=$OutputDir")
+    "-p:OutputPath=$OutputDir",
+    "-p:NuGetAudit=false")
 if ($AllowWarnings)
 {
     $buildArgs += "-p:TreatWarningsAsErrors=false"
