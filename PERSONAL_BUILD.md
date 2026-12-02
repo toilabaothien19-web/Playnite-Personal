@@ -98,7 +98,7 @@ Nếu PowerShell chặn script: `powershell -ExecutionPolicy Bypass -File .\buil
 Kết quả: `build\PlaynitePersonal\Playnite.DesktopApp.exe` (portable, chạy được ngay) và `build\PlaynitePersonal.zip` nếu có `-Package`.
 
 ### Cách 2: GitHub Actions (không cần cài gì)
-Mỗi lần push lên nhánh `main`, workflow `.github/workflows/build-personal.yml` build trên máy Windows của GitHub. Nó tự tải gói portable chính thức cùng phiên bản (`<version>.7z`) để lấy `Common.config`, rồi đưa kết quả lên mục **Artifacts** của lần chạy (tab Actions → chọn lần chạy → tải `PlaynitePersonal-<số>`). Có thể chạy tay bằng nút **Run workflow**. Repo private tốn phút Actions (máy Windows tính x2), mỗi lần build khoảng 10–15 phút.
+Mỗi lần push lên nhánh `main`, workflow `.github/workflows/build-personal.yml` build trên máy Windows của GitHub. Nó tự tải gói portable chính thức cùng phiên bản (`<version>.7z`) để lấy `Common.config`, rồi đưa kết quả lên mục **Artifacts** của lần chạy, đóng gói bản Linux, và tạo một **Release** mới (`v<phiên bản>-build.<số>`) chứa `PlaynitePersonal-windows.zip` + `PlaynitePersonal-linux.tar.gz`. Link `releases/latest/download/...` trong README luôn trỏ tới bản mới nhất. Có thể chạy tay bằng nút **Run workflow**. Repo private tốn phút Actions (máy Windows tính x2), mỗi lần build khoảng 10–15 phút.
 
 ### Cách 3: Visual Studio
 Mở `source\Playnite.slnx`, chọn cấu hình `Release` (hoặc `Debug`) và platform `x86`, đặt `Playnite.DesktopApp` làm startup project, rồi Build. Khi chạy từ VS, các cửa sổ web (đăng nhập thư viện...) cần `Playnite.BrowserProcess.exe` nằm cạnh `Playnite.DesktopApp.exe`; script ở cách 1 đã tự gom tất cả vào một thư mục.
