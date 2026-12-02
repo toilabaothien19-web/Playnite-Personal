@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Built-in library integrations (Steam, Epic, GOG...) are not part of this repository.
       # Take them, together with the production Common.config, from the official portable
@@ -68,8 +68,20 @@ jobs:
           if ('${{ steps.official.outputs.path }}') { $officialArgs.OfficialPlaynitePath = '${{ steps.official.outputs.path }}' }
           ./build/build-personal.ps1 -Configuration Release -AllowWarnings @officialArgs
 
+      - name: Show build summary
+        shell: pwsh
+        run: |
+          $out = "build/PlaynitePersonal"
+          Write-Host "Top-level files:"; Get-ChildItem $out -File -Filter "Playnite*" | ForEach-Object { Write-Host "  $($_.Name)  $($_.Length)" }
+          $exe = Get-Item "$out/Playnite.DesktopApp.exe"
+          Write-Host "Product: $($exe.VersionInfo.ProductName) | Description: $($exe.VersionInfo.FileDescription)"
+          Write-Host "Fullscreen files: $(@(Get-ChildItem $out -Recurse -Filter '*Fullscreen*').Count)"
+          $conf = [xml](Get-Content "$out/Common.config")
+          $conf.appSettings.add | ForEach-Object { if ($_.key -in 'OfflineMode','ServicesUrl','UpdateBranch','ThrowAllErrors') { Write-Host "  Common.config $($_.key) = $($_.value)" } }
+          Write-Host "Extensions folder: $(Test-Path "$out/Extensions")"
+
       - name: Upload portable build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PlaynitePersonal-${{ github.run_number }}
           path: build/PlaynitePersonal/
