@@ -81,7 +81,7 @@ jobs:
           Write-Host "Extensions folder: $(Test-Path "$out/Extensions")"
 
       - name: Upload portable build
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: PlaynitePersonal-${{ github.run_number }}
           path: build/PlaynitePersonal/
