@@ -70,6 +70,14 @@ git grep -n "Personal build"
 - `Updater.cs`: tắt cập nhật chương trình (updater chính thức sẽ tải installer chính thức và cài đè lên thư mục của bản này). Cập nhật add-on không bị ảnh hưởng.
 - Bản build ra là **portable** (không có `unins000.exe`), nên toàn bộ dữ liệu (library, config, cache, extensions) nằm ngay trong thư mục chương trình.
 
+### Lỗi của Playnite gốc đã sửa trong bản này
+| Issue gốc | Lỗi | Sửa |
+|---|---|---|
+| [#4375](https://github.com/JosefNemec/Playnite/issues/4375) | Mô tả dài hơn 10.000 ký tự hiển thị lỗi/trống | `Playnite/Controls/HtmlTextView.cs`: khi tải từng phần ("Load more"), chỗ cắt không còn rơi vào giữa thẻ HTML, mã `&...;` hay emoji. Ưu tiên cắt sau `</p>`, `<br>`, `</li>`... |
+| (liên quan #4375) | Mô tả là cả một tài liệu `<html>` hiển thị trống khi theme không có `DescriptionView.html`; tắt "tải mô tả từng phần" không áp dụng cho game đang chọn | Cùng file trên |
+| [#4275](https://github.com/JosefNemec/Playnite/issues/4275) | Mở game bằng shortcut không chạy game nếu lúc đó đến giờ sao lưu tự động | `PlayniteApplication.cs`: sau khi sao lưu, khởi động lại vẫn giữ `--start`, `--uridata`, `--installext`... |
+| (bản cá nhân) | `--forcesoftrender` bị mất sau khi Playnite tự khởi động lại (đổi cài đặt, sao lưu) | `DesktopApplication.Restart()` giữ lại cờ này. Quan trọng cho bản Linux/Proton |
+
 ### 6. Giao diện
 Không có yêu cầu UI cụ thể nên theme `Themes/Desktop/Default/` giữ nguyên, chỉ bỏ những phần đã nêu ở trên.
 

@@ -652,10 +652,17 @@ namespace Playnite
                 {
                     if (backupOptions == null || !backupOptions.ClosedWhenDone)
                     {
+                        // [Personal build] Fix for upstream #4275: keep the original request (game shortcut,
+                        // URI, add-on install) when startup was interrupted by an automatic backup.
                         Restart(new CmdLineOptions
                         {
                             StartClosedToTray = CmdLine.StartClosedToTray,
-                            HideSplashScreen = CmdLine.HideSplashScreen
+                            HideSplashScreen = CmdLine.HideSplashScreen,
+                            Start = CmdLine.Start,
+                            ActionIndex = CmdLine.ActionIndex,
+                            UriData = CmdLine.UriData,
+                            InstallExtension = CmdLine.InstallExtension,
+                            SkipLibUpdate = CmdLine.SkipLibUpdate
                         }, false);
                     }
                 }

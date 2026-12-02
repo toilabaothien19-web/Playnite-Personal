@@ -237,7 +237,15 @@ namespace Playnite.Controls
                 "PartialLoadEnabled",
                 typeof(bool),
                 typeof(HtmlTextView),
-                new PropertyMetadata(true));
+                new PropertyMetadata(true, OnPartialLoadEnabledChange));
+
+        // [Personal build] Re-render when the setting changes, otherwise the first displayed description
+        // ignores "partial description loading" being turned off (binding is applied after HtmlText).
+        private static void OnPartialLoadEnabledChange(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        {
+            var obj = sender as HtmlTextView;
+            obj.UpdateTextContent();
+        }
 
         // These are for theme backwards compatibility since this control is no longer Control but FrameworkElement
         public FontStyle FontStyle { get; set; }
@@ -284,8 +292,10 @@ namespace Playnite.Controls
             currentLoadedLength = loadPartLength;
             if (PartialLoadEnabled && !HtmlText.IsNullOrEmpty() && HtmlText.Length > loadPartLength)
             {
+                // [Personal build] Fix for upstream #4375: never cut the HTML in the middle of a tag/entity.
+                currentLoadedLength = GetSafeCutLength(HtmlText, loadPartLength, 0);
                 moreButton.Visibility = Visibility.Visible;
-                SetHtmlContent(HtmlText.Substring(0, loadPartLength));
+                SetHtmlContent(HtmlText.Substring(0, currentLoadedLength));
             }
             else
             {
@@ -294,10 +304,78 @@ namespace Playnite.Controls
             };
         }
 
+        /// <summary>
+        /// [Personal build] Returns a length &lt;= <paramref name="target"/> at which <paramref name="html"/> can be cut
+        /// without breaking markup: preferably right after a block end (&lt;/p&gt;, &lt;br&gt;, &lt;/li&gt;...), never inside
+        /// a tag, an entity (&amp;amp;) or a surrogate pair. Always returns more than <paramref name="minimum"/>
+        /// so "Load more" keeps making progress.
+        /// </summary>
+        internal static int GetSafeCutLength(string html, int target, int minimum)
+        {
+            if (html == null || target >= html.Length)
+            {
+                return html?.Length ?? 0;
+            }
+
+            var cut = target;
+
+            // Prefer a natural break close to the limit.
+            var searchStart = Math.Max(minimum, target - 2_000);
+            if (searchStart < target)
+            {
+                var window = html.Substring(searchStart, target - searchStart);
+                var bestEnd = -1;
+                foreach (var marker in blockBreakMarkers)
+                {
+                    var idx = window.LastIndexOf(marker, StringComparison.OrdinalIgnoreCase);
+                    if (idx >= 0)
+                    {
+                        bestEnd = Math.Max(bestEnd, searchStart + idx + marker.Length);
+                    }
+                }
+
+                if (bestEnd > minimum)
+                {
+                    cut = bestEnd;
+                }
+            }
+
+            // Not inside a tag: if the last '<' before the cut has no matching '>', cut before it.
+            var lastOpen = html.LastIndexOf('<', cut - 1);
+            var lastClose = html.LastIndexOf('>', cut - 1);
+            if (lastOpen > lastClose && lastOpen > minimum)
+            {
+                cut = lastOpen;
+            }
+
+            // Not inside an entity such as &amp; or &#8217;
+            var lastAmp = html.LastIndexOf('&', cut - 1);
+            if (lastAmp > minimum && cut - lastAmp <= 10 && html.IndexOf(';', lastAmp, cut - lastAmp) < 0)
+            {
+                cut = lastAmp;
+            }
+
+            // Not between the two halves of a surrogate pair (emoji etc.)
+            if (cut > minimum + 1 && char.IsHighSurrogate(html[cut - 1]))
+            {
+                cut--;
+            }
+
+            return cut > minimum ? cut : target;
+        }
+
+        private static readonly string[] blockBreakMarkers = new[]
+        {
+            "</p>", "</li>", "</ul>", "</ol>", "</div>", "</h1>", "</h2>", "</h3>", "</h4>",
+            "</table>", "</blockquote>", "<br>", "<br/>", "<br />", "\n"
+        };
+
         internal void SetHtmlContent(string htmlContent)
         {
             htmlPanel.Focusable = !HtmlText.IsNullOrEmpty();
-            var content = string.Empty;
+            // [Personal build] Was string.Empty: a description that is a full <html> document rendered as nothing
+            // when the theme has no DescriptionView.html template.
+            var content = "{text}";
             if (!templateContent.IsNullOrEmpty())
             {
                 content = templateContent;
@@ -346,14 +424,16 @@ namespace Playnite.Controls
 
             moreButton.Click += (_, __) =>
             {
-                currentLoadedLength += loadPartLength;
-                if (currentLoadedLength > HtmlText.Length)
+                var target = currentLoadedLength + loadPartLength;
+                if (target >= HtmlText.Length)
                 {
+                    currentLoadedLength = HtmlText.Length;
                     moreButton.Visibility = Visibility.Collapsed;
                     SetHtmlContent(HtmlText);
                 }
                 else
                 {
+                    currentLoadedLength = GetSafeCutLength(HtmlText, target, currentLoadedLength);
                     SetHtmlContent(HtmlText.Substring(0, currentLoadedLength));
                 }
             };

@@ -141,6 +141,8 @@ namespace Playnite.DesktopApp
         {
             options.MasterInstance = true;
             options.UserDataDir = CmdLine.UserDataDir;
+            // [Personal build] Keep software rendering across restarts (the Linux/Proton launcher passes --forcesoftrender).
+            options.ForceSoftwareRender = options.ForceSoftwareRender || CmdLine.ForceSoftwareRender;
             QuitAndStart(PlaynitePaths.DesktopExecutablePath, options.ToString(), saveSettings: saveSettings);
         }
 

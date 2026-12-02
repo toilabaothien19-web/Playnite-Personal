@@ -130,10 +130,26 @@ Lần chạy đầu mất vài phút để tải Proton (nếu dùng Proton) và
 **Cài add-on/theme từ trang web Playnite như thế nào?**
 Nút "Install" (link `playnite://`) trên web sẽ mở bản chính thức. Thay vào đó, hãy cài trong cửa sổ **Add-ons** của chương trình, hoặc tải file `.pext` / `.pthm` về rồi **kéo thả vào cửa sổ chính**.
 
-**Không mở được, hoặc cửa sổ đăng nhập (Steam/Epic...) bị trắng?**
-- Cài [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) bản **x86** mới nhất.
-- Chạy `Safe Mode.bat` trong thư mục chương trình để khởi động mà không nạp add-on.
-- Nếu giao diện bị nhấp nháy hoặc lỗi hiển thị: **Settings → Advanced → Performance** → bật **Disable hardware acceleration**.
+**Không mở được hoặc bị crash khi khởi động?**
+- Nếu lần trước Playnite bị tắt giữa chừng lúc khởi động, lần sau nó sẽ hỏi có muốn vào **safe mode** không (tắt toàn bộ add-on và theme bên ngoài). Chọn **Yes**: nếu chạy được thì lỗi nằm ở một add-on hoặc theme nào đó, gỡ dần để tìm. Cũng có thể chạy tay `Safe Mode.bat` trong thư mục chương trình.
+- Antivirus (Avast, AVG, Malwarebytes...) có thể chặn hoặc xoá file vì bản này chưa được ký số. Thêm thư mục Playnite Personal vào danh sách ngoại lệ, rồi giải nén lại bản mới.
+- Cài [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) bản **x86** mới nhất. Kiểm tra Windows Update đã cập nhật .NET Framework 4.8.
+- Các bản Windows "độ" (Tiny, Atlas, bản cắt gọt) thường thiếu thành phần hệ thống, Playnite có thể không chạy được trên đó.
+
+**Giao diện giật, lag, nhấp nháy, chữ mờ?**
+Thường do phần mềm overlay "chen" vào Playnite, không phải lỗi của chính Playnite:
+- **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `Playnite.BrowserProcess.exe` vào RivaTuner, đặt *Application detection level* = **None** cho hai file này.
+- **Nahimic** (hay đi kèm mainboard/laptop MSI, Dell, Lenovo...): tắt service Nahimic hoặc gỡ.
+- **Màn hình G-Sync/FreeSync (VRR):** trong NVIDIA Control Panel → *Manage 3D Settings* → *Program Settings* → thêm `Playnite.DesktopApp.exe` → đặt **Monitor Technology = Fixed Refresh**. Với AMD, tắt FreeSync cho Playnite trong AMD Software.
+- Vẫn lỗi: **Settings → Advanced → Performance** → bật **Disable hardware acceleration** (UI sẽ kém mượt hơn một chút nhưng ổn định). Tắt bớt hiệu ứng (blur nền, animation chuyển cảnh) cũng giúp trên GPU tích hợp.
+
+**Thư viện (Steam/Epic/GOG...) bắt đăng nhập lại?**
+Phiên đăng nhập được lưu trong cache web của Playnite (thư mục `browsercache`) và được mã hoá theo tài khoản Windows. Vì vậy cần đăng nhập lại khi: dùng **Settings → Advanced → Clear web cache**, chép thư mục Playnite sang máy hoặc user Windows khác, hoặc chạy lần đầu một bản Playnite mới. Không có cách nào giữ được phiên trong những trường hợp đó.
+
+**Ảnh bìa/ảnh nền bị mờ, độ phân giải thấp?**
+Đây là giới hạn của nguồn metadata, không phải lỗi. Cách cải thiện:
+- Cài add-on metadata **SteamGridDB** (Add-ons… → Browse → Metadata sources, tìm "SteamGridDB"), rồi trong **Settings → Metadata** đặt nó ưu tiên cho Cover và Background.
+- Hoặc chuột phải game → **Edit** → mục ảnh → chọn ảnh khác. Kích thước nên dùng: cover **600×900**, background **1920×1080**.
 
 **Có Fullscreen mode (giao diện cho tay cầm/TV) không?**
 Không, bản này chỉ có Desktop mode.
