@@ -1,3 +1,6 @@
+> **Playnite Personal**: bản Desktop-only cá nhân hoá (không splash, không donate, không Fullscreen, tách biệt khỏi Playnite chính thức).
+> Thay đổi và cách build: [PERSONAL_BUILD.md](PERSONAL_BUILD.md). Bản build sẵn: tab **Actions** → lần chạy mới nhất → **Artifacts**.
+
 
 # <img src="https://playnite.link/applogo.png" width="32">  Playnite [![Crowdin](https://badges.crowdin.net/playnite/localized.svg)](https://crowdin.com/project/playnite)
 An open source video game library manager and launcher with support for 3rd party libraries like Steam, Epic, GOG, EA App, Battle.net and [others](https://playnite.link/addons.html). Includes game emulation support, providing one unified interface for your games.

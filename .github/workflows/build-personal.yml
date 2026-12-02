@@ -2,7 +2,7 @@ name: Build Playnite Personal
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
     paths-ignore: [ '**.md' ]
   workflow_dispatch:
 
