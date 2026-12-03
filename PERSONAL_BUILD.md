@@ -82,6 +82,12 @@ git grep -n "Personal build"
 - **Giữ Shift khi mở → Safe Mode** (`PlayniteApplication.cs`, `Native/User32.cs`). Có thông báo nhắc khi đang ở Safe Mode.
 - **Phát hiện overlay chen vào Playnite** (`OverlayDetector.cs`): RivaTuner/Afterburner (`RTSSHooks`), Discord (`DiscordHook`), NVIDIA (`nvspcap`), OBS Game Capture (`graphics-hook`). Kiểm tra 15 giây sau khi mở, báo trong thông báo; có "Don't show again" (setting `ShowOverlayHookWarning`). Steam overlay không bị báo vì là bình thường khi chạy qua Steam/Proton.
 
+### Giảm báo động nhầm của antivirus
+- `Playnite.BrowserProcess.csproj`: có thông tin phiên bản thật (Product/Company/Description/Version 10.66) thay vì mặc định `Playnite.BrowserProcess 1.0.0.0`, không nhúng PDB, build deterministic. Nhờ vậy file `.exe` giống hệt nhau qua các lần build, chỉ cần báo nhầm hoặc thêm ngoại lệ một lần.
+- `Playnite.DesktopApp.csproj`: thêm Company/Copyright/Version.
+- Release notes kèm bảng SHA256 của `Playnite.DesktopApp.exe`, `Playnite.BrowserProcess.exe` và hai file tải về.
+- Cách triệt để là ký số (code signing), nhưng cần chứng chỉ trả phí và xác minh danh tính nên chưa làm.
+
 ### 6. Giao diện
 Không có yêu cầu UI cụ thể nên theme `Themes/Desktop/Default/` giữ nguyên, chỉ bỏ những phần đã nêu ở trên.
 

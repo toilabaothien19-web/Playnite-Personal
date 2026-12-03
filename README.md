@@ -45,7 +45,7 @@ Tất cả các bản: [Releases](https://github.com/toilabaothien19-web/Playnit
    - Không nên để trong `C:\Program Files`, vì chương trình cần ghi dữ liệu vào chính thư mục của nó.
    - Đường dẫn không được chứa ký tự `#`.
 3. Chạy `Playnite.DesktopApp.exe`.
-4. Nếu Windows hiện **"Windows protected your PC"** (SmartScreen): bấm **More info** → **Run anyway**. Cảnh báo này xuất hiện vì file chưa được ký số, không phải vì có virus.
+4. Nếu Windows hiện **"Windows protected your PC"** (SmartScreen): bấm **More info** → **Run anyway**. Cảnh báo này xuất hiện vì file chưa được ký số, không phải vì có virus. Antivirus báo nhầm thì xem [mục antivirus](#antivirus).
 
 ### Lần chạy đầu tiên
 - Trình hướng dẫn sẽ hỏi bạn muốn dùng thư viện nào (Steam, Epic, GOG...). Tích chọn để chương trình tải các tích hợp đó về (cần Internet).
@@ -130,9 +130,21 @@ Lần chạy đầu mất vài phút để tải Proton (nếu dùng Proton) và
 **Cài add-on/theme từ trang web Playnite như thế nào?**
 Nút "Install" (link `playnite://`) trên web sẽ mở bản chính thức. Thay vào đó, hãy cài trong cửa sổ **Add-ons** của chương trình, hoặc tải file `.pext` / `.pthm` về rồi **kéo thả vào cửa sổ chính**.
 
+<a name="antivirus"></a>
+**Antivirus (Malwarebytes, Avast...) báo virus hoặc cách ly file?**
+Đây là **báo động nhầm** (false positive). Ví dụ Malwarebytes báo `MachineLearning/Anomalous` với `Playnite.BrowserProcess.exe`: đó là phát hiện bằng AI/heuristic ("trông bất thường"), không phải mẫu virus đã biết. File này chỉ là tiến trình hiển thị trang web (Chromium/CefSharp) của Playnite, toàn bộ code của nó là [một dòng](source/Playnite.BrowserProcess/Program.cs). Nó bị nghi vì chưa được ký số và là file mới, chưa có "danh tiếng" (bản Playnite chính thức có hàng triệu người dùng nên đã quen mặt với antivirus). Mọi file đều được GitHub Actions build công khai từ mã nguồn trong repo này.
+
+Cách xử lý (ví dụ Malwarebytes):
+1. **Khôi phục file:** Malwarebytes → **Detection History** → tab **Quarantine** → tick file của Playnite → **Restore**.
+2. **Thêm vào ngoại lệ:** **Settings → Allow List → Add → Allow a file or folder** → chọn **cả thư mục** Playnite Personal.
+3. **(Nên làm) Báo nhầm cho hãng** để họ gỡ phát hiện cho mọi người: xem [hướng dẫn của Malwarebytes](https://help.malwarebytes.com/hc/en-us/articles/360038524154-Report-a-false-positive-to-Malwarebytes-Support) (gửi qua Support hoặc mục *File Detections* trên forum), kèm mã SHA256 của file.
+4. Muốn chắc file tải về đúng là file đã build: so mã SHA256 với bảng **SHA256** trong ghi chú của từng [release](https://github.com/toilabaothien19-web/Playnite-Personal/releases). Trên Windows: `Get-FileHash .\Playnite.BrowserProcess.exe` trong PowerShell.
+
+Nếu chưa khôi phục, các cửa sổ web (đăng nhập Steam/Epic/GOG, tìm ảnh...) sẽ không mở được. `Playnite.BrowserProcess.exe` giống hệt nhau ở mọi bản build (trừ khi chính file đó được sửa), nên chỉ cần báo nhầm/thêm ngoại lệ một lần.
+
 **Không mở được hoặc bị crash khi khởi động?**
 - Nếu lần trước Playnite bị tắt giữa chừng lúc khởi động, lần sau nó sẽ hỏi có muốn vào **safe mode** không (tắt toàn bộ add-on và theme bên ngoài). Chọn **Yes**: nếu chạy được thì lỗi nằm ở một add-on hoặc theme nào đó, gỡ dần để tìm. Cũng có thể chạy tay `Safe Mode.bat` trong thư mục chương trình.
-- Antivirus (Avast, AVG, Malwarebytes...) có thể chặn hoặc xoá file vì bản này chưa được ký số. Thêm thư mục Playnite Personal vào danh sách ngoại lệ, rồi giải nén lại bản mới.
+- Antivirus có thể đã cách ly một file của Playnite: xem [mục antivirus](#antivirus) ở trên.
 - Cài [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) bản **x86** mới nhất. Kiểm tra Windows Update đã cập nhật .NET Framework 4.8.
 - Các bản Windows "độ" (Tiny, Atlas, bản cắt gọt) thường thiếu thành phần hệ thống, Playnite có thể không chạy được trên đó.
 

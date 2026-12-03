@@ -11,6 +11,9 @@
     <AssemblyTitle>$(PersonalProductName)</AssemblyTitle>
     <Product>$(PersonalProductName)</Product>
     <Description>$(PersonalProductName) - Desktop-only personal build based on Playnite</Description>
+    <Company>$(PersonalProductName)</Company>
+    <Copyright>Copyright (c) Josef Nemec and Playnite contributors, MIT License</Copyright>
+    <Version>10.66</Version>
     <Copyright>Copyright © Josef Nemec 2026</Copyright>
     <TargetFramework>net462</TargetFramework>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

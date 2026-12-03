@@ -162,6 +162,17 @@ jobs:
           - **Linux (experimental, Proton or Wine):** \`PlaynitePersonal-linux.tar.gz\`: extract and run \`./install.sh\`.
 
           Usage guide: [README](https://github.com/${{ github.repository }}#readme)
+
+          ### SHA256
+          | File | SHA256 |
+          |---|---|
+          NOTES
+          for f in out/PlaynitePersonal/Playnite.DesktopApp.exe out/PlaynitePersonal/Playnite.BrowserProcess.exe PlaynitePersonal-windows.zip PlaynitePersonal-linux.tar.gz; do
+            echo "| \`$(basename "$f")\` | \`$(sha256sum "$f" | cut -d' ' -f1 | tr a-f A-F)\` |" >> notes.md
+          done
+          cat >> notes.md <<NOTES
+
+          Antivirus false positive (e.g. Malwarebytes \`MachineLearning/Anomalous\`)? See [README → antivirus](https://github.com/${{ github.repository }}#antivirus).
           NOTES
           sed -i 's/^          //' notes.md
 
