@@ -180,6 +180,26 @@ namespace Playnite.DesktopApp.ViewModels
             {
                 visibility = value;
                 OnPropertyChanged();
+                ScheduleMemoryTrim();
+            }
+        }
+
+        // [Personal build] Release memory a few seconds after the window got hidden or minimized
+        // (typically because a game was started), if it's still not visible by then.
+        private int memoryTrimRequest = 0;
+        private async void ScheduleMemoryTrim()
+        {
+            if (Visibility == Visibility.Visible && WindowState != WindowState.Minimized)
+            {
+                return;
+            }
+
+            var request = ++memoryTrimRequest;
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            if (request == memoryTrimRequest &&
+                (Visibility != Visibility.Visible || WindowState == WindowState.Minimized))
+            {
+                Playnite.Common.MemoryTrimmer.TrimInBackground();
             }
         }
 
@@ -197,6 +217,7 @@ namespace Playnite.DesktopApp.ViewModels
 
                 windowState = value;
                 OnPropertyChanged();
+                ScheduleMemoryTrim();
             }
         }
 

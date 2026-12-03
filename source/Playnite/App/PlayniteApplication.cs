@@ -840,9 +840,15 @@ namespace Playnite
                     "These overlay programs are hooked into Playnite:\n\n" +
                     string.Join("\n", overlays.Select(a => " - " + a)) +
                     "\n\nOverlays are the most common cause of stutter, mouse lag and rendering glitches in Playnite. " +
-                    "Exclude Playnite.DesktopApp.exe and CefSharp.BrowserSubprocess.exe in the overlay's settings " +
-                    "(RivaTuner: Application detection level = None; Discord / NVIDIA: disable the in-game overlay for Playnite; " +
-                    "OBS: use Window Capture instead of Game Capture), then restart Playnite.";
+                    "If Playnite runs smoothly for you, this is harmless: choose \"Don't show again\".\n\n" +
+                    "If it stutters:\n" +
+                    " - RivaTuner / MSI Afterburner: add Playnite.DesktopApp.exe and CefSharp.BrowserSubprocess.exe, " +
+                    "set Application detection level = None.\n" +
+                    " - NVIDIA App: it can't exclude single apps. Turn Instant Replay off while using Playnite " +
+                    "(Alt+Shift+F10) or disable the NVIDIA Overlay in NVIDIA App settings.\n" +
+                    " - Discord: disable the in-game overlay for Playnite (Settings > Game Overlay).\n" +
+                    " - OBS: capture Playnite with Window Capture instead of Game Capture.\n\n" +
+                    "Restart Playnite afterwards.";
 
                 Notifications.Add(new NotificationMessage(
                     "PersonalOverlayHooks",

@@ -82,6 +82,15 @@ git grep -n "Personal build"
 - **Giữ Shift khi mở → Safe Mode** (`PlayniteApplication.cs`, `Native/User32.cs`). Có thông báo nhắc khi đang ở Safe Mode.
 - **Phát hiện overlay chen vào Playnite** (`OverlayDetector.cs`): RivaTuner/Afterburner (`RTSSHooks`), Discord (`DiscordHook`), NVIDIA (`nvspcap`), OBS Game Capture (`graphics-hook`). Kiểm tra 15 giây sau khi mở, báo trong thông báo; có "Don't show again" (setting `ShowOverlayHookWarning`). Steam overlay không bị báo vì là bình thường khi chạy qua Steam/Proton.
 
+### Tối ưu hiệu năng
+| Thay đổi | File | Tác dụng |
+|---|---|---|
+| Ảnh nền cửa sổ bị blur (mặc định bán kính 60, chất lượng cao) được **vẽ sẵn một lần** vào ảnh nhỏ (≤ 960 px), thay vì hiệu ứng `BlurEffect` sống phủ cả cửa sổ. Ảnh nền được giải mã ở 1/2–1/4 độ phân giải màn hình khi blur mạnh. Bán kính < 15 giữ cách cũ. | `Playnite/Controls/FadeImage.xaml.cs` | Không còn tính blur toàn cửa sổ ở mỗi khung hình của hiệu ứng chuyển ảnh, và ở mọi khung hình khi tắt Hardware Acceleration (vẽ bằng CPU). Ít RAM hơn cho ảnh nền |
+| Bỏ `GC.Collect()` chặn luồng giao diện sau mỗi lần đổi ảnh nền (thay bằng GC không chặn) | như trên | Hết khựng khi chuyển nhanh giữa các game |
+| Bỏ hiệu ứng chuyển ảnh thừa khi đổi game nhanh hơn tốc độ tải ảnh | như trên | Ít animation chồng nhau |
+| Khi cửa sổ bị ẩn xuống khay hoặc thu nhỏ quá 5 giây (thường là lúc đang chơi game): nén heap .NET (gồm LOH chứa ảnh) và trả RAM cho hệ thống (`EmptyWorkingSet`) | `Playnite/Common/MemoryTrimmer.cs`, `DesktopAppViewModel.cs` | Game có thêm RAM. Mở lại Playnite có thể chậm một chút ở lần đầu |
+| Vòng đọc tay cầm (khi bật Controller support) chạy 4 lần/giây thay vì 60 khi Playnite không phải cửa sổ đang dùng | `DesktopApplication.cs` | Giảm CPU nền khi đang chơi game |
+
 ### Giảm báo động nhầm của antivirus
 - **Từ build.14: dùng lại `CefSharp.BrowserSubprocess.exe` nguyên bản** làm tiến trình web view (`PlaynitePaths.BrowserProcessExecutablePath`, `crash_reporter.cfg`), không build `Playnite.BrowserProcess` nữa (bỏ khỏi `Playnite.slnx`, `build.xml`, `build-personal.xml`). Lý do: Malwarebytes bắt nhầm `Playnite.BrowserProcess.exe` tự biên dịch (`MachineLearning/Anomalous`), kể cả khi đã thêm thông tin phiên bản và build deterministic. File CefSharp nguyên bản giống hệt nhau trong mọi app dùng CefSharp 156.0.300, và Playnite gốc đã dùng nó trước commit `056de15a` (09/2026).
   - Đánh đổi: tiến trình web view không còn manifest riêng của Playnite (DPI PerMonitorV2, đường dẫn dài, LargeAddressAware) và hiện tên `CefSharp.BrowserSubprocess` trong Task Manager.

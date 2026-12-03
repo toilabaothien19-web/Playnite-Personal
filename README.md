@@ -155,7 +155,8 @@ Làm lần lượt theo thứ tự dưới đây (nguyên nhân hay gặp nhất
 
 1. **Overlay chen vào Playnite** (ảnh hưởng nhiều nhất). Bản này tự phát hiện RivaTuner/MSI Afterburner, Discord overlay, NVIDIA overlay và OBS Game Capture: khoảng 15 giây sau khi mở, nếu thấy, nó hiện thông báo ở biểu tượng chuông. Bấm vào để xem chi tiết.
    - **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `CefSharp.BrowserSubprocess.exe` vào RivaTuner, đặt *Application detection level* = **None**.
-   - **Discord / NVIDIA (ShadowPlay, Instant Replay):** tắt in-game overlay, hoặc loại trừ Playnite trong cài đặt overlay.
+   - **NVIDIA App (ShadowPlay, Instant Replay):** NVIDIA không cho loại trừ riêng từng ứng dụng. Nếu Playnite không giật thì cứ bấm *Don't Show Again*. Nếu giật: tắt Instant Replay khi dùng Playnite (**Alt+Shift+F10**), hoặc tắt hẳn **NVIDIA Overlay** trong cài đặt NVIDIA App.
+   - **Discord:** tắt in-game overlay cho Playnite (Settings → Game Overlay).
    - **OBS:** quay Playnite bằng **Window Capture**, không dùng Game Capture.
    - **Nahimic** (hay đi kèm mainboard/laptop MSI, Dell, Lenovo...): Playnite tự cảnh báo khi phát hiện. Tắt service Nahimic hoặc gỡ.
 2. **Hardware acceleration:** **Settings → Advanced → Performance → Disable hardware acceleration**. Nên thử cả hai trạng thái: trên máy có overlay hoặc driver lỗi, tắt đi sẽ hết giật; trên máy bình thường, bật thì cuộn mượt hơn.

@@ -41,6 +41,7 @@ namespace Playnite.DesktopApp
     {
         private ILogger logger = LogManager.GetLogger();
         private TaskbarIcon trayIcon;
+        private volatile bool appIsActive = true;
         private bool sdlInitialized = false;
         private volatile bool exitSDLEventLoop = false;
 
@@ -90,6 +91,9 @@ namespace Playnite.DesktopApp
             var isFirstStart = ProcessStartupWizard();
             MigrateDatabase();
 #pragma warning disable CS4014
+            // [Personal build] Track whether Playnite is the foreground app (used to throttle background work).
+            CurrentNative.Activated += (_, __) => appIsActive = true;
+            CurrentNative.Deactivated += (_, __) => appIsActive = false;
             if (AppSettings.EnableGameControllerSupport)
             {
                 InitSDL();
@@ -421,7 +425,9 @@ namespace Playnite.DesktopApp
                     }
 
                     GameController?.ProcessInputs();
-                    Thread.Sleep(16);
+                    // [Personal build] Poll at 60 Hz only while Playnite is the active app. In the background
+                    // (tray, minimized, a game in focus) controller input isn't used, so just keep hotplug alive.
+                    Thread.Sleep(appIsActive ? 16 : 250);
                 }
             })
             {

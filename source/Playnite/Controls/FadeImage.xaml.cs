@@ -199,7 +199,9 @@ namespace Playnite.Controls
         {
             Image1.Source = null;
             Image1.UpdateLayout();
-            GC.Collect();
+            // [Personal build] Was a blocking GC.Collect() on the UI thread after every background change,
+            // which caused a visible hitch when switching games. Let the GC decide, without blocking.
+            GC.Collect(2, GCCollectionMode.Optimized, false);
         }
 
         private void Image2FadeOut_Completed(object sender, EventArgs e)
@@ -221,21 +223,95 @@ namespace Playnite.Controls
                 return;
             }
 
-            var blurAmount = control.BlurAmount;
-            var blurEnabled = control.IsBlurEnabled;
-            var highQuality = control.HighQualityBlur;
-            if (blurEnabled)
+            // [Personal build] Blur is baked into the displayed bitmap (see LoadNewSource), so reload the current image.
+            control.currentSource = null;
+            control.newSource = control.Source;
+            control.LoadNewSource();
+        }
+
+        // [Personal build] Large blur radii are pre-rendered into a small bitmap once per image instead of running
+        // a live full-window BlurEffect. The live effect is re-evaluated on every frame of the fade animations, and on
+        // every frame anything above it changes when hardware acceleration is disabled (software rendering).
+        private const int PrerenderBlurMinRadius = 15;
+        private const int PrerenderBlurMaxWidth = 960;
+
+        private static bool ShouldPrerenderBlur(bool blurEnabled, int blurAmount)
+        {
+            return blurEnabled && blurAmount >= PrerenderBlurMinRadius;
+        }
+
+        // Decoding a smaller bitmap is fine when it's going to be heavily blurred anyway: saves RAM and decode time.
+        private static object GetBlurDecodeSource(object source, int blurAmount)
+        {
+            if (source is BitmapLoadProperties props && props.MaxDecodePixelWidth > 0)
             {
-                control.ImageHolder.Effect = new BlurEffect()
+                var factor = Math.Min(4, Math.Max(1, blurAmount / PrerenderBlurMinRadius));
+                var width = Math.Max(480, props.MaxDecodePixelWidth / factor);
+                if (width < props.MaxDecodePixelWidth)
                 {
-                    KernelType = KernelType.Gaussian,
-                    Radius = blurAmount,
-                    RenderingBias = highQuality ? RenderingBias.Quality : RenderingBias.Performance
-                };
+                    return new BitmapLoadProperties(width, 0, props.DpiScale, props.Scaling) { Source = props.Source };
+                }
             }
-            else
+
+            return source;
+        }
+
+        private BitmapSource CreateBlurredImage(BitmapSource image, int blurAmount, bool highQuality)
+        {
+            try
             {
-                control.ImageHolder.Effect = null;
+                // Work on a small copy, details are blurred away anyway.
+                BitmapSource input = image;
+                if (image.PixelWidth > PrerenderBlurMaxWidth)
+                {
+                    var downscale = (double)PrerenderBlurMaxWidth / image.PixelWidth;
+                    input = new TransformedBitmap(image, new ScaleTransform(downscale, downscale));
+                }
+
+                var width = input.PixelWidth;
+                var height = input.PixelHeight;
+                if (width <= 0 || height <= 0)
+                {
+                    return null;
+                }
+
+                // Blur radius is specified in DIPs of the rendered control, convert it to pixels of the small bitmap.
+                var dpi = VisualTreeHelper.GetDpi(this);
+                var renderWidth = ActualWidth * dpi.DpiScaleX;
+                var renderHeight = ActualHeight * dpi.DpiScaleY;
+                var renderScale = 1.0;
+                if (renderWidth > 0 && renderHeight > 0)
+                {
+                    renderScale = Stretch == Stretch.UniformToFill || Stretch == Stretch.Fill
+                        ? Math.Max(renderWidth / width, renderHeight / height)
+                        : Math.Min(renderWidth / width, renderHeight / height);
+                }
+
+                var radius = Math.Max(1.0, blurAmount * dpi.DpiScaleX / renderScale);
+                var visual = new DrawingVisual
+                {
+                    Effect = new BlurEffect()
+                    {
+                        KernelType = KernelType.Gaussian,
+                        Radius = radius,
+                        RenderingBias = highQuality ? RenderingBias.Quality : RenderingBias.Performance
+                    }
+                };
+
+                using (var dc = visual.RenderOpen())
+                {
+                    dc.DrawImage(input, new Rect(0, 0, width, height));
+                }
+
+                var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+                target.Render(visual);
+                target.Freeze();
+                return target;
+            }
+            catch (Exception e)
+            {
+                SDK.LogManager.GetLogger().Error(e, "Failed to pre-render blurred image.");
+                return null;
             }
         }
 
@@ -267,17 +343,20 @@ namespace Playnite.Controls
             var blurAmount = BlurAmount;
             var blurEnabled = IsBlurEnabled;
             var highQuality = HighQualityBlur;
+            var prerenderBlur = ShouldPrerenderBlur(blurEnabled, blurAmount);
             BitmapSource image = null;
+            var requestedSource = newSource;
             currentSource = newSource;
             if (newSource != null)
             {
+                var loadSource = prerenderBlur ? GetBlurDecodeSource(newSource, blurAmount) : newSource;
                 image = await Task.Factory.StartNew(() =>
                 {
-                    if (newSource is string str)
+                    if (loadSource is string str)
                     {
                         return ImageSourceManager.GetImage(str, false);
                     }
-                    else if (newSource is BitmapLoadProperties props)
+                    else if (loadSource is BitmapLoadProperties props)
                     {
                         return ImageSourceManager.GetImage(props.Source, false, props);
                     }
@@ -286,11 +365,33 @@ namespace Playnite.Controls
                         return null;
                     }
                 });
+
+                // [Personal build] Source changed again while this one was loading: the newer load will show its image,
+                // don't run a second, stale fade transition.
+                if (!ReferenceEquals(requestedSource, currentSource))
+                {
+                    return;
+                }
             }
 
-            if (blurEnabled)
+            if (prerenderBlur && image != null)
             {
-                if (ImageHolder.Effect == null)
+                var blurred = CreateBlurredImage(image, blurAmount, highQuality);
+                if (blurred != null)
+                {
+                    image = blurred;
+                    ImageHolder.Effect = null;
+                }
+                else
+                {
+                    prerenderBlur = false;
+                }
+            }
+
+            if (blurEnabled && !prerenderBlur)
+            {
+                // Small radius: live effect is cheap enough (original behavior).
+                if (ImageHolder.Effect == null || (ImageHolder.Effect is BlurEffect live && live.Radius != blurAmount))
                 {
                     ImageHolder.Effect = new BlurEffect()
                     {
@@ -300,12 +401,11 @@ namespace Playnite.Controls
                     };
                 }
             }
-            else
+            else if (!blurEnabled || image != null)
             {
-                if (ImageHolder.Effect != null)
-                {
-                    ImageHolder.Effect = null;
-                }
+                // Blur disabled, or the new image already has blur baked in.
+                // (When only fading out to no image, keep the effect so the old image doesn't turn sharp.)
+                ImageHolder.Effect = null;
             }
 
             if (AnimationEnabled)
