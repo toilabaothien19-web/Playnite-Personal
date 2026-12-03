@@ -76,7 +76,10 @@ namespace Playnite
             LocalizationsPath = Path.Combine(ProgramPath, LocalizationsDirName);
             DesktopExecutablePath = Path.Combine(ProgramPath, "Playnite.DesktopApp.exe");
             FullscreenExecutablePath = Path.Combine(ProgramPath, "Playnite.FullscreenApp.exe");
-            BrowserProcessExecutablePath = Path.Combine(ProgramPath, "Playnite.BrowserProcess.exe");
+            // [Personal build] Use CefSharp's stock sub-process again instead of the self-hosted Playnite.BrowserProcess.exe.
+            // The stock exe is byte-identical in every app using this CefSharp version, so antivirus engines know it,
+            // while a freshly compiled Playnite.BrowserProcess.exe gets flagged by heuristics (Malwarebytes "Anomalous").
+            BrowserProcessExecutablePath = Path.Combine(ProgramPath, "CefSharp.BrowserSubprocess.exe");
             PlayniteAssemblyPath = Path.Combine(ProgramPath, "Playnite.dll");
             PlayniteSDKAssemblyPath = Path.Combine(ProgramPath, "Playnite.SDK.dll");
             ExtensionsProgramPath = Path.Combine(ProgramPath, ExtensionsDirName);

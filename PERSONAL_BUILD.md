@@ -34,7 +34,7 @@ git grep -n "Personal build"
   | `Themes/Desktop/Default/Images/applogo.ico` | Icon .exe, cửa sổ chính, tray (10 cỡ, 16–256 px) |
   | `applogo_black.ico`, `applogo_white.ico` | Hai tuỳ chọn tray icon khác trong Settings (cùng hình) |
   | `applogo.png`, `applogo_dark.png` | Logo menu chính, sidebar, About; icon mặc định cho game chưa có icon |
-  | `Playnite.BrowserProcess/app.ico` | Tiến trình web view (thấy trong Task Manager) |
+  | `Playnite.BrowserProcess/app.ico` | (không dùng từ build.14, project không còn được build) |
   | `branding/linux/hicolor/*/apps/playnite-personal.png` | Icon menu ứng dụng trên Linux (16–512 px) |
 
 - Đổi icon lần sau: thay `branding/icon-source.png` rồi chạy `python3 branding/make-icons.py` (cần Pillow), commit và push.
@@ -83,9 +83,10 @@ git grep -n "Personal build"
 - **Phát hiện overlay chen vào Playnite** (`OverlayDetector.cs`): RivaTuner/Afterburner (`RTSSHooks`), Discord (`DiscordHook`), NVIDIA (`nvspcap`), OBS Game Capture (`graphics-hook`). Kiểm tra 15 giây sau khi mở, báo trong thông báo; có "Don't show again" (setting `ShowOverlayHookWarning`). Steam overlay không bị báo vì là bình thường khi chạy qua Steam/Proton.
 
 ### Giảm báo động nhầm của antivirus
-- `Playnite.BrowserProcess.csproj`: có thông tin phiên bản thật (Product/Company/Description/Version 10.66) thay vì mặc định `Playnite.BrowserProcess 1.0.0.0`, không nhúng PDB, build deterministic. Nhờ vậy file `.exe` giống hệt nhau qua các lần build, chỉ cần báo nhầm hoặc thêm ngoại lệ một lần.
+- **Từ build.14: dùng lại `CefSharp.BrowserSubprocess.exe` nguyên bản** làm tiến trình web view (`PlaynitePaths.BrowserProcessExecutablePath`, `crash_reporter.cfg`), không build `Playnite.BrowserProcess` nữa (bỏ khỏi `Playnite.slnx`, `build.xml`, `build-personal.xml`). Lý do: Malwarebytes bắt nhầm `Playnite.BrowserProcess.exe` tự biên dịch (`MachineLearning/Anomalous`), kể cả khi đã thêm thông tin phiên bản và build deterministic. File CefSharp nguyên bản giống hệt nhau trong mọi app dùng CefSharp 156.0.300, và Playnite gốc đã dùng nó trước commit `056de15a` (09/2026).
+  - Đánh đổi: tiến trình web view không còn manifest riêng của Playnite (DPI PerMonitorV2, đường dẫn dài, LargeAddressAware) và hiện tên `CefSharp.BrowserSubprocess` trong Task Manager.
 - `Playnite.DesktopApp.csproj`: thêm Company/Copyright/Version.
-- Release notes kèm bảng SHA256 của `Playnite.DesktopApp.exe`, `Playnite.BrowserProcess.exe` và hai file tải về.
+- Release notes kèm bảng SHA256 của `Playnite.DesktopApp.exe`, `CefSharp.BrowserSubprocess.exe` và hai file tải về.
 - Cách triệt để là ký số (code signing), nhưng cần chứng chỉ trả phí và xác minh danh tính nên chưa làm.
 
 ### 6. Giao diện
@@ -119,7 +120,7 @@ Kết quả: `build\PlaynitePersonal\Playnite.DesktopApp.exe` (portable, chạy 
 Mỗi lần push lên nhánh `main`, workflow `.github/workflows/build-personal.yml` build trên máy Windows của GitHub. Nó tự tải gói portable chính thức cùng phiên bản (`<version>.7z`) để lấy `Common.config`, rồi đưa kết quả lên mục **Artifacts** của lần chạy, đóng gói bản Linux, và tạo một **Release** mới (`v<phiên bản>-build.<số>`) chứa `PlaynitePersonal-windows.zip` + `PlaynitePersonal-linux.tar.gz`. Link `releases/latest/download/...` trong README luôn trỏ tới bản mới nhất. Có thể chạy tay bằng nút **Run workflow**. Repo private tốn phút Actions (máy Windows tính x2), mỗi lần build khoảng 10–15 phút.
 
 ### Cách 3: Visual Studio
-Mở `source\Playnite.slnx`, chọn cấu hình `Release` (hoặc `Debug`) và platform `x86`, đặt `Playnite.DesktopApp` làm startup project, rồi Build. Khi chạy từ VS, các cửa sổ web (đăng nhập thư viện...) cần `Playnite.BrowserProcess.exe` nằm cạnh `Playnite.DesktopApp.exe`; script ở cách 1 đã tự gom tất cả vào một thư mục.
+Mở `source\Playnite.slnx`, chọn cấu hình `Release` (hoặc `Debug`) và platform `x86`, đặt `Playnite.DesktopApp` làm startup project, rồi Build. Khi chạy từ VS, các cửa sổ web (đăng nhập thư viện...) cần `CefSharp.BrowserSubprocess.exe` (thư viện CefSharp tự chép vào thư mục output); script ở cách 1 đã tự gom tất cả vào một thư mục.
 
 
 ## Bản Linux

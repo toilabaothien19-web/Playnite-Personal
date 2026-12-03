@@ -1,14 +1,11 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
-    <!-- [Personal build] Desktop-only build: no FullscreenApp, no installer, no Toolbox. Used by build-personal.ps1. -->
+    <!-- [Personal build] Desktop-only build: no FullscreenApp, no installer, no Toolbox, no Playnite.BrowserProcess. Used by build-personal.ps1. -->
     <Target Name="Build">
         <MSBuild
             Projects="../source/Playnite.DesktopApp/Playnite.DesktopApp.csproj"
             Targets="Build"
             Properties="OutputPath=$(OutputPath); Configuration=$(Configuration); AllowedReferenceRelatedFileExtensions=none;" />
-        <MSBuild
-            Projects="../source/Playnite.BrowserProcess/Playnite.BrowserProcess.csproj"
-            Targets="Build"
-            Properties="OutputPath=$(OutputPath); Configuration=$(Configuration); AllowedReferenceRelatedFileExtensions=none;" />
+        <!-- Playnite.BrowserProcess is not built: CefSharp's stock CefSharp.BrowserSubprocess.exe is used instead. -->
         <MSBuild
             Projects="../source/PlayniteSDK/Playnite.SDK.csproj"
             Targets="Build"

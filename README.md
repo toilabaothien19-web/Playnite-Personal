@@ -132,15 +132,17 @@ Nút "Install" (link `playnite://`) trên web sẽ mở bản chính thức. Tha
 
 <a name="antivirus"></a>
 **Antivirus (Malwarebytes, Avast...) báo virus hoặc cách ly file?**
-Đây là **báo động nhầm** (false positive). Ví dụ Malwarebytes báo `MachineLearning/Anomalous` với `Playnite.BrowserProcess.exe`: đó là phát hiện bằng AI/heuristic ("trông bất thường"), không phải mẫu virus đã biết. File này chỉ là tiến trình hiển thị trang web (Chromium/CefSharp) của Playnite, toàn bộ code của nó là [một dòng](source/Playnite.BrowserProcess/Program.cs). Nó bị nghi vì chưa được ký số và là file mới, chưa có "danh tiếng" (bản Playnite chính thức có hàng triệu người dùng nên đã quen mặt với antivirus). Mọi file đều được GitHub Actions build công khai từ mã nguồn trong repo này.
+Đây là **báo động nhầm** (false positive). Các bản build đến **build.13** dùng file `Playnite.BrowserProcess.exe` tự biên dịch, và Malwarebytes đã bắt nhầm file này (ở build.11–13) với lý do `MachineLearning/Anomalous`, tức là AI thấy "trông bất thường", không phải mẫu virus đã biết. Toàn bộ code của file đó chỉ có [một dòng](source/Playnite.BrowserProcess/Program.cs). Nó bị nghi vì chưa ký số và là file mới, chưa có "danh tiếng".
 
-Cách xử lý (ví dụ Malwarebytes):
+**Từ bản build.14**, Playnite Personal không còn dùng file đó nữa. Thay vào đó là `CefSharp.BrowserSubprocess.exe` nguyên bản của thư viện CefSharp: file này giống hệt nhau trong mọi ứng dụng dùng CefSharp cùng phiên bản, và Playnite cũng dùng nó nhiều năm trước tháng 9/2026. Hãy cập nhật lên bản mới nhất.
+
+Nếu antivirus vẫn chặn một file nào đó (ví dụ Malwarebytes):
 1. **Khôi phục file:** Malwarebytes → **Detection History** → tab **Quarantine** → tick file của Playnite → **Restore**.
 2. **Thêm vào ngoại lệ:** **Settings → Allow List → Add → Allow a file or folder** → chọn **cả thư mục** Playnite Personal.
 3. **(Nên làm) Báo nhầm cho hãng** để họ gỡ phát hiện cho mọi người: xem [hướng dẫn của Malwarebytes](https://help.malwarebytes.com/hc/en-us/articles/360038524154-Report-a-false-positive-to-Malwarebytes-Support) (gửi qua Support hoặc mục *File Detections* trên forum), kèm mã SHA256 của file.
-4. Muốn chắc file tải về đúng là file đã build: so mã SHA256 với bảng **SHA256** trong ghi chú của từng [release](https://github.com/toilabaothien19-web/Playnite-Personal/releases). Trên Windows: `Get-FileHash .\Playnite.BrowserProcess.exe` trong PowerShell.
+4. Muốn chắc file tải về đúng là file đã build: so mã SHA256 với bảng **SHA256** trong ghi chú của từng [release](https://github.com/toilabaothien19-web/Playnite-Personal/releases). Trên Windows: chạy `Get-FileHash .\CefSharp.BrowserSubprocess.exe` trong PowerShell.
 
-Nếu chưa khôi phục, các cửa sổ web (đăng nhập Steam/Epic/GOG, tìm ảnh...) sẽ không mở được. `Playnite.BrowserProcess.exe` giống hệt nhau ở mọi bản build (trừ khi chính file đó được sửa), nên chỉ cần báo nhầm/thêm ngoại lệ một lần.
+Nếu file web view bị cách ly, các cửa sổ web (đăng nhập Steam/Epic/GOG, tìm ảnh...) sẽ không mở được.
 
 **Không mở được hoặc bị crash khi khởi động?**
 - Nếu lần trước Playnite bị tắt giữa chừng lúc khởi động, lần sau nó sẽ hỏi có muốn vào **safe mode** không (tắt toàn bộ add-on và theme bên ngoài). Chọn **Yes**: nếu chạy được thì lỗi nằm ở một add-on hoặc theme nào đó, gỡ dần để tìm. Cũng có thể chạy tay `Safe Mode.bat` trong thư mục chương trình.
@@ -152,7 +154,7 @@ Nếu chưa khôi phục, các cửa sổ web (đăng nhập Steam/Epic/GOG, tì
 Làm lần lượt theo thứ tự dưới đây (nguyên nhân hay gặp nhất ở trên). Sau mỗi bước, khởi động lại Playnite rồi thử lại.
 
 1. **Overlay chen vào Playnite** (ảnh hưởng nhiều nhất). Bản này tự phát hiện RivaTuner/MSI Afterburner, Discord overlay, NVIDIA overlay và OBS Game Capture: khoảng 15 giây sau khi mở, nếu thấy, nó hiện thông báo ở biểu tượng chuông. Bấm vào để xem chi tiết.
-   - **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `Playnite.BrowserProcess.exe` vào RivaTuner, đặt *Application detection level* = **None**.
+   - **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `CefSharp.BrowserSubprocess.exe` vào RivaTuner, đặt *Application detection level* = **None**.
    - **Discord / NVIDIA (ShadowPlay, Instant Replay):** tắt in-game overlay, hoặc loại trừ Playnite trong cài đặt overlay.
    - **OBS:** quay Playnite bằng **Window Capture**, không dùng Game Capture.
    - **Nahimic** (hay đi kèm mainboard/laptop MSI, Dell, Lenovo...): Playnite tự cảnh báo khi phát hiện. Tắt service Nahimic hoặc gỡ.

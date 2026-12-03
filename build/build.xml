@@ -12,11 +12,7 @@
             Projects="../source/Playnite.DesktopApp/Playnite.DesktopApp.csproj"
             Targets="Build"
             Properties="OutputPath=$(OutputPath); Configuration=$(Configuration); AllowedReferenceRelatedFileExtensions=none;" />
-        <!-- [Personal build] Playnite.FullscreenApp is not built. -->
-        <MSBuild
-            Projects="../source/Playnite.BrowserProcess/Playnite.BrowserProcess.csproj"
-            Targets="Build"
-            Properties="OutputPath=$(OutputPath); Configuration=$(Configuration); AllowedReferenceRelatedFileExtensions=none;" />
+        <!-- [Personal build] Playnite.FullscreenApp and Playnite.BrowserProcess are not built. -->
         <MSBuild
             Projects="../source/PlayniteSDK/Playnite.SDK.csproj"
             Targets="Build"

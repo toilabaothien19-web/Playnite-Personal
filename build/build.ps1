@@ -191,8 +191,8 @@ if (!$SkipBuild)
     Join-Path $OutputDir "System.Management.Automation.dll" | Remove-Item
     Join-Path $OutputDir "Windows.winmd" | Remove-Item
 
-    # We are self-hosting CEF so these are not needed
-    Join-Path $OutputDir "CefSharp.BrowserSubprocess.exe" | Remove-Item
+    # Debug symbols not needed.
+    # [Personal build] CefSharp.BrowserSubprocess.exe is kept: it is used as the web view sub-process.
     Join-Path $OutputDir "CefSharp.BrowserSubprocess.pdb" | Remove-Item
     Join-Path $OutputDir "CefSharp.BrowserSubprocess.Core.pdb" | Remove-Item
     Join-Path $OutputDir "CefSharp.Core.Runtime.pdb" | Remove-Item

@@ -76,6 +76,10 @@ jobs:
           $exe = Get-Item "$out/Playnite.DesktopApp.exe"
           Write-Host "Product: $($exe.VersionInfo.ProductName) | Description: $($exe.VersionInfo.FileDescription)"
           Write-Host "Fullscreen files: $(@(Get-ChildItem $out -Recurse -Filter '*Fullscreen*').Count)"
+          $sub = Get-Item "$out/CefSharp.BrowserSubprocess.exe"
+          $sig = Get-AuthenticodeSignature $sub.FullName
+          Write-Host "Web view sub-process: $($sub.Name) $($sub.VersionInfo.FileVersion) | signature: $($sig.Status) $($sig.SignerCertificate.Subject) | SHA256 $((Get-FileHash $sub.FullName).Hash)"
+          Write-Host "Playnite.BrowserProcess.exe present: $(Test-Path "$out/Playnite.BrowserProcess.exe")"
           $conf = [xml](Get-Content "$out/Common.config")
           $conf.appSettings.add | ForEach-Object { if ($_.key -in 'OfflineMode','ServicesUrl','UpdateBranch','ThrowAllErrors') { Write-Host "  Common.config $($_.key) = $($_.value)" } }
           Write-Host "Extensions folder: $(Test-Path "$out/Extensions")"
@@ -167,7 +171,7 @@ jobs:
           | File | SHA256 |
           |---|---|
           NOTES
-          for f in out/PlaynitePersonal/Playnite.DesktopApp.exe out/PlaynitePersonal/Playnite.BrowserProcess.exe PlaynitePersonal-windows.zip PlaynitePersonal-linux.tar.gz; do
+          for f in out/PlaynitePersonal/Playnite.DesktopApp.exe out/PlaynitePersonal/CefSharp.BrowserSubprocess.exe PlaynitePersonal-windows.zip PlaynitePersonal-linux.tar.gz; do
             echo "| \`$(basename "$f")\` | \`$(sha256sum "$f" | cut -d' ' -f1 | tr a-f A-F)\` |" >> notes.md
           done
           cat >> notes.md <<NOTES

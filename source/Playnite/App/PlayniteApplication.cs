@@ -840,7 +840,7 @@ namespace Playnite
                     "These overlay programs are hooked into Playnite:\n\n" +
                     string.Join("\n", overlays.Select(a => " - " + a)) +
                     "\n\nOverlays are the most common cause of stutter, mouse lag and rendering glitches in Playnite. " +
-                    "Exclude Playnite.DesktopApp.exe and Playnite.BrowserProcess.exe in the overlay's settings " +
+                    "Exclude Playnite.DesktopApp.exe and CefSharp.BrowserSubprocess.exe in the overlay's settings " +
                     "(RivaTuner: Application detection level = None; Discord / NVIDIA: disable the in-game overlay for Playnite; " +
                     "OBS: use Window Capture instead of Game Capture), then restart Playnite.";
 

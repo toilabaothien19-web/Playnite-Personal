@@ -4,8 +4,8 @@
     Builds "Playnite Personal" (Desktop-only) into a portable folder, optionally zipped.
 
 .DESCRIPTION
-    Builds Playnite.DesktopApp + Playnite.BrowserProcess + Playnite.SDK. Playnite.FullscreenApp,
-    the installer and the Toolbox are not built. The result is a portable build (no unins000.exe),
+    Builds Playnite.DesktopApp + Playnite.SDK. Playnite.FullscreenApp, Playnite.BrowserProcess
+    (CefSharp's stock CefSharp.BrowserSubprocess.exe is used instead), the installer and the Toolbox are not built. The result is a portable build (no unins000.exe),
     so all user data is stored inside the output folder and never touches an official installation.
 
 .PARAMETER Configuration
@@ -125,7 +125,7 @@ else
 }
 
 Write-Step "Restoring NuGet packages"
-foreach ($proj in "Playnite.DesktopApp\Playnite.DesktopApp.csproj", "Playnite.BrowserProcess\Playnite.BrowserProcess.csproj")
+foreach ($proj in @("Playnite.DesktopApp\Playnite.DesktopApp.csproj"))
 {
     # NuGetAudit=false: upstream pins old AngleSharp/LiteDB/Newtonsoft.Json versions with known advisories;
     # in Release (TreatWarningsAsErrors) those audit warnings would fail the restore.
@@ -156,10 +156,10 @@ Invoke-MSBuild $buildArgs
 # -------------------------------------------
 Write-Step "Post-processing output"
 
-# Loaded from system / not needed because CEF is self-hosted by Playnite.BrowserProcess.exe
+# Loaded from system / debug symbols not needed. CefSharp.BrowserSubprocess.exe is KEPT: it is the web view sub-process.
 foreach ($file in "System.Management.Automation.dll", "Windows.winmd",
-                  "CefSharp.BrowserSubprocess.exe", "CefSharp.BrowserSubprocess.pdb",
-                  "CefSharp.BrowserSubprocess.Core.pdb", "CefSharp.Core.Runtime.pdb")
+                  "CefSharp.BrowserSubprocess.pdb", "CefSharp.BrowserSubprocess.Core.pdb", "CefSharp.Core.Runtime.pdb",
+                  "Playnite.BrowserProcess.exe", "Playnite.BrowserProcess.exe.config")
 {
     Remove-Item (Join-Path $OutputDir $file) -Force -ErrorAction SilentlyContinue
 }
@@ -176,6 +176,11 @@ if (Test-Path $appConfig)
         $confXml.configuration.runtime.RemoveChild($riNode) | Out-Null
         $confXml.Save($appConfig)
     }
+}
+
+if (!(Test-Path (Join-Path $OutputDir "CefSharp.BrowserSubprocess.exe")))
+{
+    throw "CefSharp.BrowserSubprocess.exe is missing from the output, web views would not work."
 }
 
 # Safety net: nothing from Fullscreen mode should ever end up in the output.
