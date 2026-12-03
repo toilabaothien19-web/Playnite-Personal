@@ -2033,6 +2033,18 @@ namespace Playnite
             }
         }
 
+        // [Personal build] Warning about overlay hooks (RivaTuner, Discord, NVIDIA, OBS) injected into Playnite.
+        private bool showOverlayHookWarning = true;
+        public bool ShowOverlayHookWarning
+        {
+            get => showOverlayHookWarning;
+            set
+            {
+                showOverlayHookWarning = value;
+                OnPropertyChanged();
+            }
+        }
+
         private bool showElevatedRightsWarning = true;
         public bool ShowElevatedRightsWarning
         {

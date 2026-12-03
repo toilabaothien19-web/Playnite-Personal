@@ -14,6 +14,10 @@ namespace Playnite.Native
     {
         private const string dllName = "User32.dll";
 
+        // [Personal build] Used to detect Shift held during startup (safe mode).
+        [DllImport(dllName)]
+        public static extern short GetAsyncKeyState(int vKey);
+
         [DllImport(dllName)]
         public static extern int GetDisplayConfigBufferSizes(QUERY_DEVICE_CONFIG_FLAGS flags, out uint numPathArrayElements, out uint numModeInfoArrayElements);
 

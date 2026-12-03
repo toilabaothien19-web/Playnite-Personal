@@ -78,6 +78,10 @@ git grep -n "Personal build"
 | [#4275](https://github.com/JosefNemec/Playnite/issues/4275) | Mở game bằng shortcut không chạy game nếu lúc đó đến giờ sao lưu tự động | `PlayniteApplication.cs`: sau khi sao lưu, khởi động lại vẫn giữ `--start`, `--uridata`, `--installext`... |
 | (bản cá nhân) | `--forcesoftrender` bị mất sau khi Playnite tự khởi động lại (đổi cài đặt, sao lưu) | `DesktopApplication.Restart()` giữ lại cờ này. Quan trọng cho bản Linux/Proton |
 
+### Tính năng thêm
+- **Giữ Shift khi mở → Safe Mode** (`PlayniteApplication.cs`, `Native/User32.cs`). Có thông báo nhắc khi đang ở Safe Mode.
+- **Phát hiện overlay chen vào Playnite** (`OverlayDetector.cs`): RivaTuner/Afterburner (`RTSSHooks`), Discord (`DiscordHook`), NVIDIA (`nvspcap`), OBS Game Capture (`graphics-hook`). Kiểm tra 15 giây sau khi mở, báo trong thông báo; có "Don't show again" (setting `ShowOverlayHookWarning`). Steam overlay không bị báo vì là bình thường khi chạy qua Steam/Proton.
+
 ### 6. Giao diện
 Không có yêu cầu UI cụ thể nên theme `Themes/Desktop/Default/` giữ nguyên, chỉ bỏ những phần đã nêu ở trên.
 

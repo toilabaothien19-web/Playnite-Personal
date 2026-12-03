@@ -137,11 +137,24 @@ Nút "Install" (link `playnite://`) trên web sẽ mở bản chính thức. Tha
 - Các bản Windows "độ" (Tiny, Atlas, bản cắt gọt) thường thiếu thành phần hệ thống, Playnite có thể không chạy được trên đó.
 
 **Giao diện giật, lag, nhấp nháy, chữ mờ?**
-Thường do phần mềm overlay "chen" vào Playnite, không phải lỗi của chính Playnite:
-- **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `Playnite.BrowserProcess.exe` vào RivaTuner, đặt *Application detection level* = **None** cho hai file này.
-- **Nahimic** (hay đi kèm mainboard/laptop MSI, Dell, Lenovo...): tắt service Nahimic hoặc gỡ.
-- **Màn hình G-Sync/FreeSync (VRR):** trong NVIDIA Control Panel → *Manage 3D Settings* → *Program Settings* → thêm `Playnite.DesktopApp.exe` → đặt **Monitor Technology = Fixed Refresh**. Với AMD, tắt FreeSync cho Playnite trong AMD Software.
-- Vẫn lỗi: **Settings → Advanced → Performance** → bật **Disable hardware acceleration** (UI sẽ kém mượt hơn một chút nhưng ổn định). Tắt bớt hiệu ứng (blur nền, animation chuyển cảnh) cũng giúp trên GPU tích hợp.
+Làm lần lượt theo thứ tự dưới đây (nguyên nhân hay gặp nhất ở trên). Sau mỗi bước, khởi động lại Playnite rồi thử lại.
+
+1. **Overlay chen vào Playnite** (ảnh hưởng nhiều nhất). Bản này tự phát hiện RivaTuner/MSI Afterburner, Discord overlay, NVIDIA overlay và OBS Game Capture: khoảng 15 giây sau khi mở, nếu thấy, nó hiện thông báo ở biểu tượng chuông. Bấm vào để xem chi tiết.
+   - **RivaTuner / MSI Afterburner / EVGA Precision:** thêm `Playnite.DesktopApp.exe` và `Playnite.BrowserProcess.exe` vào RivaTuner, đặt *Application detection level* = **None**.
+   - **Discord / NVIDIA (ShadowPlay, Instant Replay):** tắt in-game overlay, hoặc loại trừ Playnite trong cài đặt overlay.
+   - **OBS:** quay Playnite bằng **Window Capture**, không dùng Game Capture.
+   - **Nahimic** (hay đi kèm mainboard/laptop MSI, Dell, Lenovo...): Playnite tự cảnh báo khi phát hiện. Tắt service Nahimic hoặc gỡ.
+2. **Hardware acceleration:** **Settings → Advanced → Performance → Disable hardware acceleration**. Nên thử cả hai trạng thái: trên máy có overlay hoặc driver lỗi, tắt đi sẽ hết giật; trên máy bình thường, bật thì cuộn mượt hơn.
+3. **Màn hình G-Sync/FreeSync (VRR):** NVIDIA Control Panel → *Manage 3D Settings* → *Program Settings* → thêm `Playnite.DesktopApp.exe` → **Monitor Technology = Fixed Refresh**. Với AMD, tắt FreeSync cho Playnite trong AMD Software.
+4. **Theme nặng:** chuyển về theme mặc định để thử: **Settings → Appearance → General → Theme → Default**.
+5. **Add-on nặng hoặc lỗi:** **giữ phím Shift khi mở Playnite Personal** để vào **Safe Mode** (tắt hết add-on và theme bên ngoài; có thông báo nhắc đang ở Safe Mode). Cũng vào được qua **Menu → Help → Restart in Safe Mode**. Nếu ở Safe Mode hết lag, vào **Add-ons… → Installed** tắt dần từng add-on để tìm thủ phạm.
+6. **Thư viện lớn, nhiều ảnh:**
+   - **Settings → Advanced → Performance:** bật **Asynchronous image loading**; ở **Image rendering scaler**, chọn mức nhẹ hơn nếu cuộn chậm.
+   - **Settings → Appearance → General:** tắt **Use game background image as window background**, **Blur background** và **Animate background image transitions**. Nhất là trên GPU tích hợp.
+   - Không cần ảnh quá lớn: cover 600×900 là đủ.
+7. **Windows scaling 125–150% / màn hình DPI cao:** thử tạm về 100% để kiểm tra. Nếu hết lag thì nguyên nhân là scaling, giữ mức scale thấp nhất mà bạn vẫn đọc thoải mái.
+8. **.NET và driver:** cập nhật Windows Update (gồm .NET Framework 4.8) và driver GPU mới nhất.
+9. **Antivirus quét liên tục** (Avast, AVG, Malwarebytes...): thêm thư mục Playnite Personal vào danh sách ngoại lệ.
 
 **Thư viện (Steam/Epic/GOG...) bắt đăng nhập lại?**
 Phiên đăng nhập được lưu trong cache web của Playnite (thư mục `browsercache`) và được mã hoá theo tài khoản Windows. Vì vậy cần đăng nhập lại khi: dùng **Settings → Advanced → Clear web cache**, chép thư mục Playnite sang máy hoặc user Windows khác, hoặc chạy lần đầu một bản Playnite mới. Không có cách nào giữ được phiên trong những trường hợp đó.

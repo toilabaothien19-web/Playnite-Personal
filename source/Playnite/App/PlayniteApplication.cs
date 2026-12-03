@@ -129,6 +129,13 @@ namespace Playnite
                 }
             }
 
+            // [Personal build] Holding Shift while Playnite starts = safe mode (3rd party add-ons and themes disabled).
+            if (!cmdLine.SafeStartup && IsShiftKeyDown())
+            {
+                logger.Info("Shift held during startup, starting in safe mode.");
+                cmdLine.SafeStartup = true;
+            }
+
 #if !DEBUG
             if (FileSystem.FileExists(PlaynitePaths.SafeStartupFlagFile))
             {
@@ -771,6 +778,21 @@ namespace Playnite
                 logger.Error(nahExc, "Failed to check for Nahimic service.");
             }
 
+            // [Personal build] Make safe mode visible, otherwise it's easy to forget add-ons/themes are off.
+            if (CmdLine.SafeStartup)
+            {
+                Notifications.Add(new NotificationMessage(
+                    "PersonalSafeMode",
+                    "Safe mode: 3rd party add-ons and themes are disabled. Restart Playnite normally to enable them again.",
+                    NotificationType.Info));
+            }
+
+            // [Personal build] Detect overlays hooked into Playnite (most common cause of stutter and glitches).
+            if (AppSettings.ShowOverlayHookWarning)
+            {
+                _ = CheckOverlayHooksAsync();
+            }
+
             if (PlayniteEnvironment.IsElevated && AppSettings.ShowElevatedRightsWarning)
             {
                 var okResponse = new MessageBoxOption(LOC.OKLabel, true, true);
@@ -783,6 +805,68 @@ namespace Playnite
                 {
                     AppSettings.ShowElevatedRightsWarning = false;
                 }
+            }
+        }
+
+        // [Personal build]
+        private bool IsShiftKeyDown()
+        {
+            try
+            {
+                const int VK_SHIFT = 0x10;
+                return (Native.User32.GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Failed to read Shift key state.");
+                return false;
+            }
+        }
+
+        // [Personal build] Overlays usually hook the process once rendering starts, so check a bit after startup.
+        private async Task CheckOverlayHooksAsync()
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(15));
+                var overlays = await Task.Run(() => OverlayDetector.GetInjectedOverlays());
+                if (overlays.Count == 0)
+                {
+                    return;
+                }
+
+                logger.Warn($"Overlay hooks detected in Playnite process: {string.Join(", ", overlays)}");
+                var details =
+                    "These overlay programs are hooked into Playnite:\n\n" +
+                    string.Join("\n", overlays.Select(a => " - " + a)) +
+                    "\n\nOverlays are the most common cause of stutter, mouse lag and rendering glitches in Playnite. " +
+                    "Exclude Playnite.DesktopApp.exe and Playnite.BrowserProcess.exe in the overlay's settings " +
+                    "(RivaTuner: Application detection level = None; Discord / NVIDIA: disable the in-game overlay for Playnite; " +
+                    "OBS: use Window Capture instead of Game Capture), then restart Playnite.";
+
+                Notifications.Add(new NotificationMessage(
+                    "PersonalOverlayHooks",
+                    $"Overlay hooked into Playnite, may cause stutter: {string.Join(", ", overlays)}. Click for details.",
+                    NotificationType.Info,
+                    () =>
+                    {
+                        var okResponse = new MessageBoxOption(LOC.OKLabel, true, true);
+                        var dontShowResponse = new MessageBoxOption(LOC.DontShowAgainTitle);
+                        var res = Dialogs.ShowMessage(
+                            details, PersonalBuild.ProductName,
+                            MessageBoxImage.Information,
+                            new List<MessageBoxOption> { okResponse, dontShowResponse });
+                        if (res == dontShowResponse)
+                        {
+                            AppSettings.ShowOverlayHookWarning = false;
+                        }
+
+                        Notifications.Remove("PersonalOverlayHooks");
+                    }));
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Failed to check for overlay hooks.");
             }
         }
 
