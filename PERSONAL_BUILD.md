@@ -76,6 +76,8 @@ git grep -n "Personal build"
 | [#4375](https://github.com/JosefNemec/Playnite/issues/4375) | Mô tả dài hơn 10.000 ký tự hiển thị lỗi/trống | `Playnite/Controls/HtmlTextView.cs`: khi tải từng phần ("Load more"), chỗ cắt không còn rơi vào giữa thẻ HTML, mã `&...;` hay emoji. Ưu tiên cắt sau `</p>`, `<br>`, `</li>`... |
 | (liên quan #4375) | Mô tả là cả một tài liệu `<html>` hiển thị trống khi theme không có `DescriptionView.html`; tắt "tải mô tả từng phần" không áp dụng cho game đang chọn | Cùng file trên |
 | [#4275](https://github.com/JosefNemec/Playnite/issues/4275) | Mở game bằng shortcut không chạy game nếu lúc đó đến giờ sao lưu tự động | `PlayniteApplication.cs`: sau khi sao lưu, khởi động lại vẫn giữ `--start`, `--uridata`, `--installext`... |
+| (bản cá nhân) | Tiếng Việt: "Các thư viện" và 5 chuỗi khác hiện ô vuông thay cho chữ có dấu, vì bản dịch dùng ký tự tách rời (ví dụ "ê" + U+0323) | `vi_VN.xaml` chuyển sang dạng dựng sẵn (NFC); `Localization.cs` chuẩn hoá NFC mọi chuỗi khi nạp ngôn ngữ, kể cả của add-on |
+| (bản gốc) | File dịch của add-on có dòng chưa dịch (để trống) làm cả file dịch không nạp được, vì xoá phần tử trong lúc duyệt danh sách | `Localization.cs`: chép danh sách khoá trước khi xoá |
 | (bản cá nhân) | `--forcesoftrender` bị mất sau khi Playnite tự khởi động lại (đổi cài đặt, sao lưu) | `DesktopApplication.Restart()` giữ lại cờ này. Quan trọng cho bản Linux/Proton |
 
 ### Tính năng thêm

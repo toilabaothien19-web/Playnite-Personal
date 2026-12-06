@@ -667,14 +667,14 @@ Thông tin thêm tại https://playnite.link/cefstartup</sys:String>
     <sys:String x:Key="LOCMetadataProviders">Nguồn siêu dữ liệu</sys:String>
     <sys:String x:Key="LOCExtensions">Tiện ích mở rộng</sys:String>
     <sys:String x:Key="LOCExtensionID">ID tiện ích mở rộng</sys:String>
-    <sys:String x:Key="LOCReloadScripts">Tải lại Tập tin Script</sys:String>
+    <sys:String x:Key="LOCReloadScripts">Tải lại Tập tin Script</sys:String>
     <sys:String x:Key="LOCStartInteractivePowerShell">Tương tác với PowerShell SDK</sys:String>
     <sys:String x:Key="LOCReloadScriptsSuccess">Tất cả các tập lệnh đã được tải lại thành công.</sys:String>
     <sys:String x:Key="LOCNoGamesFound">Không tìm thấy trò chơi nào cho tiêu chí tìm kiếm / bộ lọc được chỉ định</sys:String>
     <sys:String x:Key="LOCNoItemsFound">không tìm thấy vật nào</sys:String>
     <sys:String x:Key="LOCBackToDesktopMode">Chuyển sang Chế độ máy tính để bàn</sys:String>
     <sys:String x:Key="LOCExitPlaynite">Thoát Playnite</sys:String>
-    <sys:String x:Key="LOCLibraries">Các thư viện</sys:String>
+    <sys:String x:Key="LOCLibraries">Các thư viện</sys:String>
     <sys:String x:Key="LOCUpdateAll">Cập nhật tất cả</sys:String>
     <sys:String x:Key="LOCExtensionCreatedBy">Tạo bởi:</sys:String>
     <sys:String x:Key="LOCExtensionVersion">Phiên bản:</sys:String>
@@ -695,7 +695,7 @@ Thông tin thêm tại https://playnite.link/cefstartup</sys:String>
     <sys:String x:Key="LOCFontLargest">Lớn nhất</sys:String>
     <sys:String x:Key="LOCDefault">Mặc định</sys:String>
     <sys:String x:Key="LOCSelect">Chọn</sys:String>
-    <sys:String x:Key="LOCSelectAll">Chọn tất cả</sys:String>
+    <sys:String x:Key="LOCSelectAll">Chọn tất cả</sys:String>
     <sys:String x:Key="LOCDeselectAll">Bỏ chọn Tất cả</sys:String>
     <sys:String x:Key="LOCFirst">Đầu tiên</sys:String>
     <sys:String x:Key="LOCRandom">Ngẫu Nhiên</sys:String>
@@ -771,7 +771,7 @@ Thông tin thêm tại https://playnite.link/cefstartup</sys:String>
     <sys:String x:Key="LOCGameDetails">Thông tin chi tiết</sys:String>
     <sys:String x:Key="LOCUninstallGame">Gỡ cài đặt</sys:String>
     <sys:String x:Key="LOCOpenGameLocation">Mở vị trí cài đặt</sys:String>
-    <sys:String x:Key="LOCCreateDesktopShortcut">Tạo lối tắt trên Desktop</sys:String>
+    <sys:String x:Key="LOCCreateDesktopShortcut">Tạo lối tắt trên Desktop</sys:String>
     <sys:String x:Key="LOCOpenGameManual">Mở hướng dẫn sử dụng</sys:String>
     <sys:String x:Key="LOCMoreAction">Thêm</sys:String>
     <sys:String x:Key="LOCPlayActionUsePlugin">Được quản lý bởi đầu vào thư viện</sys:String>
@@ -896,7 +896,7 @@ Hình nền: {2} mega pixel</sys:String>
     <sys:String x:Key="LOCStatsAvaragePlayTime">Thời gian trung bình</sys:String>
     <sys:String x:Key="LOCStatsTopPlayTime">Tổng thời gian chơi</sys:String>
     <sys:String x:Key="LOCStatsTotalInstallSize">Tổng dung lượng cài đặt</sys:String>
-    <sys:String x:Key="LOCOverviewLabel">Tổng quan</sys:String>
+    <sys:String x:Key="LOCOverviewLabel">Tổng quan</sys:String>
     <sys:String x:Key="LOCSidebar">Thanh lệnh bên cạnh</sys:String>
     <sys:String x:Key="LOCToolsShowOnSidebar">Hiển thị thanh tiện ích bên trái</sys:String>
     <sys:String x:Key="LOCSettingsReset">Đặt lại cài đặt</sys:String>
@@ -987,7 +987,7 @@ Nếu bạn muốn cài đặt hoặc gỡ cài đặt các tích hợp bổ sun
     <sys:String x:Key="LOCSmoothScrolling">Làm mượt thanh cuộn</sys:String>
     <sys:String x:Key="LOCSmoothScrollingSpeed">Tốc độ hoạt ảnh</sys:String>
     <sys:String x:Key="LOCAskRemoveItemTitle">Loại bỏ mục</sys:String>
-    <sys:String x:Key="LOCAskRemoveItemMessage">Bạn có chắc rằng bạn muốn xóa sản phẩm này?</sys:String>    
+    <sys:String x:Key="LOCAskRemoveItemMessage">Bạn có chắc rằng bạn muốn xóa sản phẩm này?</sys:String>    
     <sys:String x:Key="LOCSettingsTopPanelItems">Hiển thị các nút trên bảng điều khiển trên cùng:</sys:String>
     <sys:String x:Key="LOCSettingsTopPanelGeneralViewItem">Thiết lập chung</sys:String>
     <sys:String x:Key="LOCSettingsTopPanelGroupingItem">Cài đặt nhóm</sys:String>

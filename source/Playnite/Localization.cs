@@ -163,13 +163,7 @@ namespace Playnite
                     res.Source = new Uri(langFile, UriKind.Absolute);
                     // Unstranslated strings are imported as empty entries by Crowdin.
                     // We need to remove them to make sure that origina English text will be displayed instead.
-                    foreach (var key in res.Keys)
-                    {
-                        if (res[key] is string locString && locString.IsNullOrEmpty())
-                        {
-                            res.Remove(key);
-                        }
-                    }
+                    CleanupLocalizationDictionary(res, false);
                 }
                 catch (Exception e) when (!PlayniteEnvironment.ThrowAllErrors)
                 {
@@ -189,6 +183,35 @@ namespace Playnite
             CurrentLanguage = language;
         }
 
+        /// <summary>
+        /// [Personal build] Removes untranslated (empty) entries and normalizes strings to Unicode NFC.
+        /// - Keys are copied first: removing from a ResourceDictionary while enumerating its keys throws,
+        ///   which made the whole file fail to load (e.g. an add-on's translation with a single empty entry).
+        /// - Some translations contain decomposed characters (vi_VN "ê" + U+0323 combining dot below)
+        ///   that UI fonts render as a box; the precomposed form ("ệ") renders correctly.
+        /// </summary>
+        private static void CleanupLocalizationDictionary(ResourceDictionary res, bool removeNonStrings)
+        {
+            foreach (var key in res.Keys.Cast<object>().ToList())
+            {
+                if (res[key] is string locString)
+                {
+                    if (locString.IsNullOrEmpty())
+                    {
+                        res.Remove(key);
+                    }
+                    else if (!locString.IsNormalized(NormalizationForm.FormC))
+                    {
+                        res[key] = locString.Normalize(NormalizationForm.FormC);
+                    }
+                }
+                else if (removeNonStrings)
+                {
+                    res.Remove(key);
+                }
+            }
+        }
+
         public static void LoadAddonLocalization(string addonDir)
         {
             var dictionaries = Application.Current.Resources.MergedDictionaries;
@@ -199,20 +222,7 @@ namespace Playnite
                 {
                     res = Xaml.FromFile<ResourceDictionary>(xamlPath);
                     res.Source = new Uri(xamlPath, UriKind.Absolute);
-                    foreach (var key in res.Keys)
-                    {
-                        if (res[key] is string locString)
-                        {
-                            if (locString.IsNullOrEmpty())
-                            {
-                                res.Remove(key);
-                            }
-                        }
-                        else
-                        {
-                            res.Remove(key);
-                        }
-                    }
+                    CleanupLocalizationDictionary(res, true);
                 }
                 catch (Exception e) when (!PlayniteEnvironment.ThrowAllErrors)
                 {
